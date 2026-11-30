@@ -55,6 +55,7 @@ $isAjax = isset($_GET['ajax']) && $_GET['ajax'] == '1';
 
 // Handle Aksi Keranjang via AJAX
 if ($isAjax && $action) {
+    $notFound = false;
     if ($action === 'clear') {
         $_SESSION['cart'] = [];
     } elseif ($action === 'save_transaction') {
@@ -102,8 +103,8 @@ if ($isAjax && $action) {
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
-    } elseif (is_file(JSON_FILE)) {
-        $allData = json_decode(file_get_contents(JSON_FILE), true);
+    } else {
+        $allData = is_file(JSON_FILE) ? json_decode(file_get_contents(JSON_FILE), true) : null;
         $foundProduct = null;
         if (is_array($allData)) {
             foreach ($allData as $row) {
@@ -114,6 +115,8 @@ if ($isAjax && $action) {
                 }
             }
         }
+
+        $notFound = ($action === 'add' && !$foundProduct);
 
         if ($foundProduct) {
             $hNorm = $foundProduct['harga_normal'] ?? 0;
@@ -155,6 +158,7 @@ if ($isAjax && $action) {
     header('Content-Type: application/json');
     echo json_encode([
         'status' => 'success',
+        'not_found' => $notFound,
         'total_items' => $totalCartItems,
         'grand_total' => rp($grandTotal),
         'grand_total_num' => $grandTotal,
@@ -372,8 +376,12 @@ header, .pos-container, footer {
 
 /* Kotak Input PLU/Barcode Langsung di Footer */
 .direct-scan-wrap { margin-bottom: 10px; }
-.direct-scan-input { width: 100%; padding: 10px 12px; font-size: 13px; border: 1px solid var(--accent); background: var(--item-bg); color: var(--text-main); border-radius: 10px; font-family: inherit; outline: none; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
-.direct-scan-input::placeholder { color: var(--text-sub); }
+.direct-scan-input { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--accent); background: var(--item-bg); color: var(--text-main); border-radius: 10px; font-family: inherit; outline: none; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
+.direct-scan-input::placeholder { color: var(--text-sub); font-size: 13px; }
+
+/* Notifikasi item tidak ditemukan */
+.scan-notif { display: none; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--danger); background: var(--danger-bg); color: var(--danger); border-radius: 8px; font-size: 12px; font-weight: 500; text-align: center; overflow-wrap: anywhere; }
+.scan-notif.show { display: block; }
 
 .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: var(--text-sub); }
 .summary-row.total { font-size: 15px; font-weight: 600; color: var(--text-main); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
@@ -389,7 +397,7 @@ header, .pos-container, footer {
 
 .popup-header-bar { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: var(--card-bg); }
 .search-input-wrap { flex: 1; display: flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 10px; background: var(--item-bg); }
-.search-input-wrap input { flex: 1; border: none; outline: none; padding: 8px 0; font-size: 13px; background: transparent; color: var(--text-main); font-family: inherit; }
+.search-input-wrap input { flex: 1; border: none; outline: none; padding: 8px 0; font-size: 16px; background: transparent; color: var(--text-main); font-family: inherit; }
 .scan-btn { background: none; border: none; cursor: pointer; color: var(--text-sub); padding: 4px; display: flex; align-items: center; transition: color 0.2s; }
 .scan-btn:hover { color: var(--accent); }
 
@@ -665,7 +673,8 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
     <div class="cart-footer">
       <!-- KOTAK INPUT PLU / BARCODE LANGSUNG DI ATAS TOTAL BAYAR -->
       <div class="direct-scan-wrap">
-        <input type="text" id="directPluInput" class="direct-scan-input" placeholder="Scan atau Ketik PLU atau Barcode di sini..." autocomplete="off" onkeydown="handleDirectInput(event)" autofocus>
+        <input type="text" id="directPluInput" class="direct-scan-input" placeholder="Scan atau Ketik PLU atau Barcode di sini..." autocomplete="off" onkeydown="handleDirectInput(event)" oninput="hideNotif()" autofocus>
+        <div id="scanNotif" class="scan-notif" role="alert"></div>
       </div>
 
       <div class="summary-row total"><span>Total Bayar</span><span id="summary-grandtotal" style="color:var(--accent);">Rp <?= rp($grandTotal) ?></span></div>
@@ -733,6 +742,21 @@ function handleDirectInput(event) {
             inputElem.value = ''; // Reset input langsung untuk scan berikutnya
         }
     }
+}
+
+let notifTimer = null;
+
+function showNotFound(code) {
+    let notif = document.getElementById('scanNotif');
+    notif.textContent = 'Item tidak ditemukan: ' + code;
+    notif.classList.add('show');
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(hideNotif, 3000);
+}
+
+function hideNotif() {
+    clearTimeout(notifTimer);
+    document.getElementById('scanNotif').classList.remove('show');
 }
 
 function openSearchPopup() {
@@ -832,6 +856,11 @@ function updateCart(action, plu) {
         .then(data => {
             if (data.status === 'success') {
                 updateCartUI(data);
+                if (data.not_found) {
+                    showNotFound(plu);
+                } else {
+                    hideNotif();
+                }
             }
         });
 }

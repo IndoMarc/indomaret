@@ -727,7 +727,7 @@
                     <span>Buat QRCode</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
-                <a href="stock_opname.php" target="contentFrame" class="menu-item">
+                <a href="stock_opname.php" target="_self" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                     <span>Stock Opname</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
@@ -747,7 +747,7 @@
                     <span>POS Kasir Manualan</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
-                <a href="http://192.168.137.1:3000/index2.html" target="contentFrame" class="menu-item">
+                <a href="http://192.168.137.1:3000/index2.html" target="_self" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>
                     <span>Rekap Kas Induk &amp; Anak</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
@@ -797,8 +797,8 @@
                             </div>
                             <div class="quick-card-title">Cek Harga Produk</div>
                         </div>
-						
-						<div class="quick-card" onclick="openMenuByUrl('stock_opname.php', 'Stock Opname')">
+
+                        <div class="quick-card" onclick="window.location.href='stock_opname.php'">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                             </div>
@@ -818,8 +818,6 @@
                             </div>
                             <div class="quick-card-title">Laporan Paling Murah</div>
                         </div>
-
-                        
                     </div>
                 </div>
             </div>
@@ -853,6 +851,11 @@
         const menuItems = document.querySelectorAll('.menu-item');
         const greetingText = document.getElementById('greetingText');
         const greetingIcon = document.getElementById('greetingIcon');
+
+        const directNavigateUrls = new Set([
+            'stock_opname.php',
+            'http://192.168.137.1:3000/index2.html'
+        ]);
 
         let hintDismissed = false;
 
@@ -909,6 +912,11 @@
         }
 
         function openMenuByUrl(url, label) {
+            if (directNavigateUrls.has(url)) {
+                window.location.href = url;
+                return;
+            }
+
             menuItems.forEach(function (item) {
                 const itemUrl = item.getAttribute('href');
                 if (itemUrl === url) {
@@ -957,11 +965,19 @@
 
         menuItems.forEach(function (link) {
             link.addEventListener('click', function (e) {
+                const url = this.getAttribute('href');
+                const isDashboard = this.dataset.dashboard === 'true';
+
+                if (!isDashboard && directNavigateUrls.has(url)) {
+                    dismissMenuHint();
+                    setSidebarOpen(false);
+                    return;
+                }
+
                 e.preventDefault();
                 dismissMenuHint();
 
                 const label = this.querySelector('span').textContent.trim();
-                const isDashboard = this.dataset.dashboard === 'true';
 
                 menuItems.forEach(function (item) {
                     item.classList.remove('active');
@@ -976,7 +992,6 @@
                     contentFrame.setAttribute('src', 'about:blank');
                     dashboardView.classList.remove('is-hidden');
                 } else {
-                    const url = this.getAttribute('href');
                     dashboardView.classList.add('is-hidden');
                     contentFrame.classList.remove('is-hidden');
                     showLoading(label);
