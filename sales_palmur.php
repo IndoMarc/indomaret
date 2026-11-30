@@ -353,7 +353,7 @@ $initialRowCount = max(10, count($formData));
 <body>
 
 <div class="container">
-    <h2>Laporan Sales Paling Murah</h2>
+    <h2></h2>
     <?= $message ?>
 
     <form action="" method="POST" id="mainForm">

@@ -283,7 +283,7 @@
 <body>
 
     <div class="container">
-        <h1 class="page-title">Buat QRCode</h1>
+        <h1 class="page-title"></h1>
         <p class="page-subtitle"></p>
 
         <div class="search-container">

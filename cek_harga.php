@@ -297,7 +297,7 @@ nav.pager .off{opacity:.4;pointer-events:none}
 <body class="<?= $q !== '' ? 'has-q' : '' ?>">
 <div class="wrap">
   <header>
-    <h1>Cek Harga Produk</h1>
+    <h1></h1>
   </header>
 
   <form class="search" id="searchForm" method="get" action="">

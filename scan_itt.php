@@ -594,7 +594,7 @@ nav.side-pager span.page-info {
 <body>
 <div class="wrap">
   <header>
-    <h1>Scan ITT PJR</h1>
+    <h1></h1>
   </header>
 
   <form class="search-form" method="get" action="">
