@@ -413,52 +413,6 @@
             100% { transform: scale(1.2) translate(-20px, 20px); opacity: 1; }
         }
 
-        /* Grid Ucapan Selamat */
-        .greeting-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            animation: fadeInSlideUp 0.6s ease-out;
-        }
-
-        .greeting-card {
-            background: linear-gradient(135deg, var(--card-bg) 0%, var(--sidebar-bg) 100%);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 20px 24px;
-            box-shadow: var(--shadow);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-width: 0;
-        }
-
-        .greeting-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: var(--accent-soft);
-            color: var(--accent);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            animation: floatIcon 3s ease-in-out infinite;
-        }
-
-        @keyframes floatIcon {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-3px); }
-        }
-
-        .greeting-title {
-            font-family: 'Source Serif 4', Georgia, serif;
-            font-size: 24px;
-            font-weight: 600;
-            color: var(--text-main);
-            line-height: 1.25;
-            min-width: 0;
-        }
-
         /* Pengumuman Card */
         .announcement-box {
             background: var(--card-bg);
@@ -466,7 +420,7 @@
             border-radius: 16px;
             padding: 20px 24px;
             box-shadow: var(--shadow);
-            animation: fadeInSlideUp 0.7s ease-out;
+            animation: fadeInSlideUp 0.65s ease-out;
         }
 
         .announcement-header {
@@ -638,12 +592,6 @@
         }
 
         @media (max-width: 600px) {
-            .greeting-card {
-                padding: 16px 18px;
-            }
-            .greeting-title {
-                font-size: 21px;
-            }
             .quick-access-grid {
                 grid-template-columns: 1fr;
             }
@@ -769,14 +717,6 @@
             <div class="bg-glow"></div>
 
             <div class="dashboard-container">
-                <!-- Grid Ucapan Selamat -->
-                <div class="greeting-grid">
-                    <div class="greeting-card">
-                        <div class="greeting-icon" id="greetingIcon" aria-hidden="true"></div>
-                        <h1 class="greeting-title" id="greetingText">Selamat Malam</h1>
-                    </div>
-                </div>
-
                 <!-- Announcement Area -->
                 <div class="announcement-box">
                     <div class="announcement-header">
@@ -849,8 +789,6 @@
         const iframeLoading = document.getElementById('iframeLoading');
         const loadingText = document.getElementById('loadingText');
         const menuItems = document.querySelectorAll('.menu-item');
-        const greetingText = document.getElementById('greetingText');
-        const greetingIcon = document.getElementById('greetingIcon');
 
         const directNavigateUrls = new Set([
             'stock_opname.php',
@@ -858,34 +796,6 @@
         ]);
 
         let hintDismissed = false;
-
-        const icons = {
-            pagi: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`,
-            siang: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
-            sore: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 6-4 4-4-4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>`,
-            malam: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-        };
-
-        /* Update Ucapan Waktu & Ikon */
-        function updateGreeting() {
-            const hr = new Date().getHours();
-            if (hr >= 4 && hr < 11) {
-                greetingText.textContent = "Selamat Pagi";
-                greetingIcon.innerHTML = icons.pagi;
-            } else if (hr >= 11 && hr < 15) {
-                greetingText.textContent = "Selamat Siang";
-                greetingIcon.innerHTML = icons.siang;
-            } else if (hr >= 15 && hr < 18) {
-                greetingText.textContent = "Selamat Sore";
-                greetingIcon.innerHTML = icons.sore;
-            } else {
-                greetingText.textContent = "Selamat Malam";
-                greetingIcon.innerHTML = icons.malam;
-            }
-        }
-
-        setInterval(updateGreeting, 60000);
-        updateGreeting();
 
         function dismissMenuHint() {
             if (hintDismissed) return;
