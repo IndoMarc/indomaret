@@ -481,6 +481,7 @@
         .section-title {
             font-size: 13px;
             font-weight: 600;
+			text-align: center;
             color: var(--text-sub);
             margin-bottom: 12px;
             text-transform: uppercase;
@@ -724,7 +725,7 @@
                             <span class="badge-dot"></span> Pengumuman
                         </span>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">Tidak ada informasi penting hari ini ...</div>
+                    <div class="announcement-text-box" id="announcementText">Update data 02 Desember 2026 ...</div>
                 </div>
 
                 <!-- Akses Cepat Menu -->
