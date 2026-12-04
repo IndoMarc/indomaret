@@ -52,7 +52,7 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background-color: var(--bg);
             color: var(--text);
-            padding: 40px 16px 32px;
+            padding: 16px 16px 32px;
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
@@ -76,7 +76,7 @@
             text-align: center;
             font-size: 14px;
             color: var(--text-muted);
-            margin-bottom: 28px;
+            margin-bottom: 14px;
         }
 
         /* Kotak input seperti chat box Claude */

@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         ]);
 
         $items = isset($_POST['items']) ? json_decode($_POST['items'], true) : [];
-        $account = isset($_POST['account']) ? $_POST['account'] : 'Unknown';
+        $account = isset($_POST['account']) ? $_POST['account'] : 'SSL';
 
         if (empty($items)) {
             echo json_encode(['success' => false, 'message' => 'Tidak ada data item untuk diupload.']);
@@ -153,6 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             --item-bg: #ffffff;
             --item-hover: #f5f4ee;
             --shadow: 0 1px 2px rgba(41, 38, 27, 0.04), 0 4px 16px rgba(41, 38, 27, 0.04);
+            --footer-height: 44px;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -189,180 +190,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             -webkit-font-smoothing: antialiased;
         }
 
-        header {
-            height: 50px;
-            background-color: var(--card-bg);
-            border-bottom: 1px solid var(--border);
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            padding: 0 16px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1001;
-            box-shadow: var(--shadow);
-        }
-
-        .toggle-btn {
-            background: var(--item-bg);
-            border: 1px solid var(--border-strong);
-            color: var(--text-main);
-            font-size: 18px;
-            cursor: pointer;
-            outline: none;
-            padding: 6px 10px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .toggle-btn:hover {
-            background: var(--item-hover);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .header-title {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'Source Serif 4', Georgia, serif;
-            font-size: 18px;
-            font-weight: 500;
-            letter-spacing: -0.2px;
-            margin: 0;
-            text-align: center;
-            white-space: nowrap;
-            color: var(--text-main);
-        }
-
         .wrapper {
             position: fixed;
-            top: 50px;
-            bottom: 0;
+            top: 0;
+            bottom: var(--footer-height);
             left: 0;
             right: 0;
             overflow: hidden;
         }
 
-        .sidebar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 280px;
-            background: var(--card-bg);
-            color: var(--text-main);
-            transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-            transform: translateX(-100%);
-            z-index: 1000;
-            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border-right: 1px solid var(--border);
-        }
-
-        .sidebar.open {
-            transform: translateX(0);
-        }
-
-        .sidebar-menu-container {
-            overflow-y: auto;
-            flex: 1;
-            padding: 16px 12px;
-        }
-
-        .sidebar ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .sidebar ul li a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            color: var(--text-main);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            border-radius: 10px;
-            border: 1px solid transparent;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .sidebar ul li a i {
-            width: 18px;
-            height: 18px;
-            color: var(--text-sub);
-            stroke-width: 2;
-        }
-
-        .sidebar ul li a:hover {
-            background-color: var(--item-hover);
-            border-color: var(--border);
-        }
-
-        .sidebar ul li a:hover i {
-            color: var(--accent);
-        }
-
-        .sidebar ul li a.active {
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-weight: 600;
-            border-color: var(--border-strong);
-        }
-
-        .sidebar ul li a.active i {
-            color: var(--accent);
-        }
-
-        .sidebar ul li.disabled a {
-            opacity: 0.4;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .sidebar-footer-action {
-            padding: 14px;
-            border-top: 1px solid var(--border);
+        footer.bottom-footer {
+            height: var(--footer-height);
             background-color: var(--card-bg);
-        }
-
-        .btn-sidebar-logout {
+            border-top: 1px solid var(--border);
+            color: var(--text-main);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 11px;
-            background-color: transparent;
-            color: #d9534f;
-            border: 1px solid var(--border-strong);
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
+            padding: 4px 12px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            box-shadow: 0 -2px 10px rgba(41, 38, 27, 0.06);
         }
 
-        .btn-sidebar-logout:hover {
-            background-color: rgba(217, 83, 79, 0.08);
-            border-color: #d9534f;
+        .footer-menu-wrapper {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-menu-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .footer-menu-select {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .footer-menu-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-soft);
         }
 
         .content {
             height: 100%;
-            padding: 16px;
+            padding: 8px 8px;
             overflow-y: auto;
             overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
@@ -373,7 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         .card {
             background: var(--card-bg);
-            border-radius: 16px;
+            border-radius: 15px;
             box-shadow: var(--shadow);
             border: 1px solid var(--border);
             padding: 20px;
@@ -446,99 +339,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             resize: vertical;
             min-height: 80px;
             font-family: monospace;
-        }
-
-        .account-card-header {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-
-        .account-card-header h2 {
-            font-family: 'Source Serif 4', Georgia, serif;
-            font-size: 22px;
-            color: var(--text-main);
-            font-weight: 500;
-            margin-bottom: 6px;
-        }
-
-        .account-card-header p {
-            font-size: 13px;
-            color: var(--text-sub);
-        }
-
-        .account-box {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
-        }
-
-        @media(min-width: 500px) {
-            .account-box {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .btn-account {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            background: var(--item-bg);
-            border: 1px solid var(--border);
-            padding: 14px 16px;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow);
-            width: 100%;
-            text-align: left;
-        }
-
-        .btn-account:hover {
-            border-color: var(--border-strong);
-            background-color: var(--item-hover);
-            transform: translateY(-1px);
-        }
-
-        .btn-account .account-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background-color: var(--accent-soft);
-            color: var(--accent);
-            flex-shrink: 0;
-        }
-
-        .btn-account[data-account="Admin"] .account-icon {
-            background-color: rgba(217, 119, 87, 0.15);
-            color: var(--accent);
-        }
-
-        .btn-account .account-details {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .btn-account .account-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .active-account-info {
-            font-size: 13px;
-            color: var(--text-main);
-            background-color: var(--accent-soft);
-            border: 1px solid var(--border-strong);
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
         }
 
         .laporan-header-actions {
@@ -822,16 +622,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         #tableHasilAkhirBody td:nth-child(1), #tableHasilAkhirHeader th:nth-child(1) { width: 15%; text-align: left; }
         #tableHasilAkhirBody td:nth-child(2), #tableHasilAkhirHeader th:nth-child(2) { width: 15%; text-align: left; }
         #tableHasilAkhirBody td:nth-child(3), #tableHasilAkhirHeader th:nth-child(3) { width: 25%; text-align: left; }
-        #tableHasilAkhirBody td:nth-child(4), #tableHasilAkhirHeader th:nth-child(4) { width: 15%; text-align: right; }
+        #tableHasilAkhirBody td:nth-child(4), #tableHasilAkhirHeader th:nth-child(4) { width: 15%; text-align: center; }
         #tableHasilAkhirBody td:nth-child(5), #tableHasilAkhirHeader th:nth-child(5) { width: 10%; text-align: center; }
-        #tableHasilAkhirBody td:nth-child(6), #tableHasilAkhirHeader th:nth-child(6) { width: 20%; text-align: right; }
+        #tableHasilAkhirBody td:nth-child(6), #tableHasilAkhirHeader th:nth-child(6) { width: 20%; text-align: center; }
 
         #tableUploadSelisihBody td:nth-child(1), #tableUploadSelisihHeader th:nth-child(1) { width: 15%; text-align: left; }
         #tableUploadSelisihBody td:nth-child(2), #tableUploadSelisihHeader th:nth-child(2) { width: 15%; text-align: left; }
         #tableUploadSelisihBody td:nth-child(3), #tableUploadSelisihHeader th:nth-child(3) { width: 25%; text-align: left; }
-        #tableUploadSelisihBody td:nth-child(4), #tableUploadSelisihHeader th:nth-child(4) { width: 15%; text-align: right; }
+        #tableUploadSelisihBody td:nth-child(4), #tableUploadSelisihHeader th:nth-child(4) { width: 15%; text-align: center; }
         #tableUploadSelisihBody td:nth-child(5), #tableUploadSelisihHeader th:nth-child(5) { width: 10%; text-align: center; }
-        #tableUploadSelisihBody td:nth-child(6), #tableUploadSelisihHeader th:nth-child(6) { width: 20%; text-align: right; }
+        #tableUploadSelisihBody td:nth-child(6), #tableUploadSelisihHeader th:nth-child(6) { width: 20%; text-align: center; }
 
         .admin-table-container {
             margin-bottom: 16px;
@@ -1194,7 +994,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         .toast-notification {
             position: fixed;
-            top: 65px;
+            top: 16px;
             right: 16px;
             z-index: 3000;
             padding: 12px 18px;
@@ -1269,127 +1069,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 </head>
 <body>
 
-    <header>
-        <button class="toggle-btn" id="sidebarToggle" title="Toggle Sidebar">
-            &#9776;
-        </button>
-        <h1 class="header-title">STOCK OPNAME</h1>
-    </header>
-
     <div class="wrapper">
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-menu-container">
-                <ul>
-                    <li><a id="menuAkun" class="active"><i data-lucide="users"></i> <span id="txtMenuAkun">Pilih Akun</span></a></li>
-                    
-                    <li id="navAdminOnly" style="display: none;"><a id="menuAdminDB"><i data-lucide="database"></i> Full List Hasil SO</a></li>
-
-                    <li class="nav-restricted" style="display: none;"><a id="menuUpload"><i data-lucide="upload-cloud"></i> Upload Stok</a></li>
-                    <li class="nav-restricted" style="display: none;"><a id="menuModis"><i data-lucide="filter"></i> Pilih Modis</a></li>
-                    <li class="nav-restricted nav-filter-required disabled" style="display: none;"><a id="menuLaporan"><i data-lucide="list"></i> List Item SO</a></li>
-                    <li class="nav-restricted nav-filter-required disabled" style="display: none;"><a id="menuHasilAkhir"><i data-lucide="check-square"></i> Hasil Akhir SO</a></li>
-                    <li class="nav-restricted" style="display: none;"><a id="menuUploadSelisihPLU"><i data-lucide="file-input"></i> Upload Item</a></li>
-                </ul>
-            </div>
-
-            <div class="sidebar-footer-action" id="sidebarFooterAction" style="display: none;">
-                <button type="button" class="btn-sidebar-logout" id="btnGantiAkun">
-                    <i data-lucide="log-out" style="width: 14px; height: 14px;"></i> Log Out
-                </button>
-            </div>
-        </aside>
-
         <main class="content" id="mainContent">
-            
-            <div id="sectionAkun" class="view-section active">
-                <div class="card">
-                    <div id="activeAccountDisplay" class="active-account-info" style="display: none;">
-                        <span style="display: flex; align-items: center; gap: 8px;">
-                            <i data-lucide="user-check" style="width: 18px; height: 18px; color: var(--accent);"></i>
-                            Akun Aktif: <span id="lblAccountName" style="color: var(--accent); font-weight: 600;">-</span>
-                        </span>
-                    </div>
 
-                    <div id="accountSelectionBox">
-                        <div class="account-card-header">
-                            <h2>Pilih Akun Stock Opname</h2>
-                            
-                        </div>
-                        <div class="account-box">
-                            <button type="button" class="btn-account" data-account="Admin">
-                                <div class="account-icon">
-                                    <i data-lucide="shield-check"></i>
-                                </div>
-                                <div class="account-details">
-                                    <span class="account-title">DATABASE</span>
-                                </div>
-                            </button>
-                            <button type="button" class="btn-account" data-account="CIF">
-                                <div class="account-icon">
-                                    <i data-lucide="user"></i>
-                                </div>
-                                <div class="account-details">
-                                    <span class="account-title">CIF - IKA</span>
-                                </div>
-                            </button>
-                            <button type="button" class="btn-account" data-account="SSL">
-                                <div class="account-icon">
-                                    <i data-lucide="user"></i>
-                                </div>
-                                <div class="account-details">
-                                    <span class="account-title">SSL - HARY</span>
-                                </div>
-                            </button>
-                            <button type="button" class="btn-account" data-account="SJL">
-                                <div class="account-icon">
-                                    <i data-lucide="user"></i>
-                                </div>
-                                <div class="account-details">
-                                    <span class="account-title">SJL - CITRA</span>
-                                </div>
-                            </button>
-                            <button type="button" class="btn-account" data-account="SCB">
-                                <div class="account-icon">
-                                    <i data-lucide="user"></i>
-                                </div>
-                                <div class="account-details">
-                                    <span class="account-title">SCB - NANDA</span>
-                                </div>
-                            </button>
-                            <button type="button" class="btn-account" data-account="SCG">
-                                <div class="account-icon">
-                                    <i data-lucide="user"></i>
-                                </div>
-                                <div class="account-details">
-                                    <span class="account-title">SCG - VERY</span>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="sectionAdminDB" class="view-section">
-                <div class="card card-laporan">
-                    <div class="form-box" style="margin-bottom: 12px;">
-                        <label for="txtSearchAdminPLU">Cari PLU:</label>
-                        <textarea id="txtSearchAdminPLU" class="textarea-custom" placeholder="Ketik PLU disini.."></textarea>
-                    </div>
-                    <div class="action-bar-hasil">
-                        <button type="button" id="btnRefreshAdminDB" class="btn-copy-data" style="background-color: #2e7d32;">
-                            <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Refresh Data
-                        </button>
-                        <button type="button" id="btnExportExcel" class="btn-export-excel">
-                            <i data-lucide="file-spreadsheet" style="width: 14px; height: 14px;"></i> Ekspor Ke Excel
-                        </button>
-                    </div>
-                    <div class="table-responsive" id="adminTablesContainer">
-                        <div style="text-align: left; color: var(--text-sub); padding: 16px;">Memuat data dari database...</div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="sectionUpload" class="view-section">
+            <div id="sectionUpload" class="view-section active">
                 <div class="card">
                     <div id="alertError" class="alert alert-error"></div>
 
@@ -1439,11 +1122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             <div id="sectionLaporan" class="view-section">
                 <div class="card card-laporan">
                     <div class="laporan-header-actions">
-                        <button type="button" id="btnRingkasanSelisih" class="btn-laporan-action">
-                            <i data-lucide="bar-chart-2" style="width: 14px; height: 14px;"></i> Ringkasan Selisih
-                        </button>
                         <button type="button" id="btnItemBelumInput" class="btn-laporan-action">
-                            <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Item Belum Input/ITT
+                            <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i> Item Belum Input Atau ITT
                         </button>
                     </div>
 
@@ -1463,7 +1143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             </thead>
                             <tbody id="tableBody">
                                 <tr>
-                                    <td colspan="6" style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data. Silakan unggah file JSON melalui menu Upload Data.</td>
+                                    <td colspan="6" style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data. Silakan unggah file JSON melalui menu Upload Stok.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1567,32 +1247,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 </div>
             </div>
 
+            <div id="sectionAdminDB" class="view-section">
+                <div class="card card-laporan">
+                    <div class="form-box" style="margin-bottom: 12px;">
+                        <label for="txtSearchAdminPLU">Cari PLU:</label>
+                        <textarea id="txtSearchAdminPLU" class="textarea-custom" placeholder="Ketik PLU disini.."></textarea>
+                    </div>
+                    <div class="action-bar-hasil">
+                        <button type="button" id="btnRefreshAdminDB" class="btn-copy-data" style="background-color: #2e7d32;">
+                            <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Refresh Data
+                        </button>
+                        <button type="button" id="btnExportExcel" class="btn-export-excel">
+                            <i data-lucide="file-spreadsheet" style="width: 14px; height: 14px;"></i> Ekspor Ke Excel
+                        </button>
+                    </div>
+                    <div class="table-responsive" id="adminTablesContainer">
+                        <div style="text-align: left; color: var(--text-sub); padding: 16px;">Memuat data dari database...</div>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
-    <div id="accessCodeModal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-item-title">Kode Akses Database</div>
-                <div class="modal-item-desc">Masukkan kode akses untuk membuka menu Admin</div>
-            </div>
-            <div class="modal-body">
-                <label for="txtAccessCode">Kode Akses:</label>
-                <input type="password" id="txtAccessCode" class="modal-input" placeholder="Masukkan kode">
-                <div id="accessCodeError" style="color: #d9534f; font-size: 11px; text-align: center; display: none; font-weight: 600;">
-                    Kode akses salah!
-                </div>
-                <div class="modal-action-btns">
-                    <button type="button" id="btnSubmitAccessCode" class="btn-action-modal btn-plus">
-                        Masuk
-                    </button>
-                    <button type="button" id="btnCancelAccessCode" class="btn-close-modal" style="flex: 1; margin-top: 0;">
-                        Batal
-                    </button>
-                </div>
-            </div>
+    <footer class="bottom-footer">
+        <div class="footer-menu-wrapper">
+            <label for="footerMenuDropdown" class="footer-menu-label">
+                <i data-lucide="menu" style="width: 16px; height: 16px; color: var(--accent);"></i>
+                <span>Pilih Menu:</span>
+            </label>
+            <select id="footerMenuDropdown" class="footer-menu-select">
+                <option value="sectionUpload">Download & Upload Data</option>
+                <option value="sectionModis">Pilih Modis Stock Opname</option>
+                <option value="sectionLaporan" data-requires-filter="true">Daftar Item Stock Opname</option>
+                <option value="sectionHasilAkhir" data-requires-filter="true">Hasil Selisih Stock Opname</option>
+                <option value="sectionUploadSelisihPLU">Upload Selisih Item</option>
+                <option value="sectionAdminDB">Full Hasil Stock Opname</option>
+            </select>
         </div>
-    </div>
+    </footer>
 
     <div id="inputModal" class="modal-overlay">
         <div class="modal-card">
@@ -1659,22 +1352,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     </div>
 
     <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('sidebar');
-        const mainContent = document.getElementById('mainContent');
+        const DEFAULT_ACCOUNT = 'SSL';
+        const selectedAccount = DEFAULT_ACCOUNT;
 
-        const menuAkun = document.getElementById('menuAkun');
-        const txtMenuAkun = document.getElementById('txtMenuAkun');
-        const menuAdminDB = document.getElementById('menuAdminDB');
-        const navAdminOnly = document.getElementById('navAdminOnly');
+        const footerMenuDropdown = document.getElementById('footerMenuDropdown');
 
-        const menuUpload = document.getElementById('menuUpload');
-        const menuModis = document.getElementById('menuModis');
-        const menuLaporan = document.getElementById('menuLaporan');
-        const menuHasilAkhir = document.getElementById('menuHasilAkhir');
-        const menuUploadSelisihPLU = document.getElementById('menuUploadSelisihPLU');
-
-        const sectionAkun = document.getElementById('sectionAkun');
         const sectionAdminDB = document.getElementById('sectionAdminDB');
         const sectionUpload = document.getElementById('sectionUpload');
         const sectionModis = document.getElementById('sectionModis');
@@ -1682,14 +1364,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const sectionHasilAkhir = document.getElementById('sectionHasilAkhir');
         const sectionUploadSelisihPLU = document.getElementById('sectionUploadSelisihPLU');
 
-        const navRestrictedList = document.querySelectorAll('.nav-restricted');
-        const navFilterRequiredList = document.querySelectorAll('.nav-filter-required');
-        const accountBtns = document.querySelectorAll('.btn-account');
-        const activeAccountDisplay = document.getElementById('activeAccountDisplay');
-        const lblAccountName = document.getElementById('lblAccountName');
-        const accountSelectionBox = document.getElementById('accountSelectionBox');
-        const btnGantiAkun = document.getElementById('btnGantiAkun');
-        const sidebarFooterAction = document.getElementById('sidebarFooterAction');
+        const sectionMap = {
+            sectionAdminDB,
+            sectionUpload,
+            sectionModis,
+            sectionLaporan,
+            sectionHasilAkhir,
+            sectionUploadSelisihPLU
+        };
 
         const adminTablesContainer = document.getElementById('adminTablesContainer');
         const btnRefreshAdminDB = document.getElementById('btnRefreshAdminDB');
@@ -1724,14 +1406,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const btnUploadDB = document.getElementById('btnUploadDB');
         const btnResetHasilAkhir = document.getElementById('btnResetHasilAkhir');
 
-        const btnRingkasanSelisih = document.getElementById('btnRingkasanSelisih');
         const btnItemBelumInput = document.getElementById('btnItemBelumInput');
-
-        const accessCodeModal = document.getElementById('accessCodeModal');
-        const txtAccessCode = document.getElementById('txtAccessCode');
-        const accessCodeError = document.getElementById('accessCodeError');
-        const btnSubmitAccessCode = document.getElementById('btnSubmitAccessCode');
-        const btnCancelAccessCode = document.getElementById('btnCancelAccessCode');
 
         const inputModal = document.getElementById('inputModal');
         const modalProductImg = document.getElementById('modalProductImg');
@@ -1755,7 +1430,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         let globalProcessedItems = [];
         let currentFilteredItems = [];
         let plumdToBarcodesMap = new Map();
-        let selectedAccount = null;
         let activeItemKey = null;
         let lastUpdatedPlumdKey = null;
         let html5QrCode = null;
@@ -1764,6 +1438,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         let currentSelisihSearchResult = [];
         let rawAdminRowsData = [];
         let toastTimeout = null;
+        let currentActiveSectionId = 'sectionUpload';
 
         numBtns.forEach(btn => {
             btn.addEventListener('click', function() {
@@ -1811,12 +1486,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         function updateMenuLockStatus() {
             const hasFilter = loadFilterFromCache();
-            navFilterRequiredList.forEach(item => {
-                if (hasFilter) {
-                    item.classList.remove('disabled');
-                } else {
-                    item.classList.add('disabled');
-                }
+            const filterRequiredOptions = footerMenuDropdown.querySelectorAll('option[data-requires-filter="true"]');
+            filterRequiredOptions.forEach(opt => {
+                opt.disabled = !hasFilter;
             });
             return hasFilter;
         }
@@ -1851,7 +1523,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         function getInputCacheKey() {
-            return selectedAccount ? `cached_input_state_${selectedAccount}` : null;
+            return `cached_input_state_${selectedAccount}`;
         }
 
         async function saveInputStateToCache() {
@@ -1939,27 +1611,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 request.onsuccess = async function() {
                     if (request.result) {
                         processData(request.result);
-                        if (selectedAccount && selectedAccount !== 'Admin') {
-                            await loadInputStateFromCache();
-                            alertSuccessUpload.style.display = 'none';
-                            cacheInfo.style.display = 'block';
-                            const hasFilter = updateMenuLockStatus();
-                            if (hasFilter) {
-                                applyFilterAndRender();
-                                switchMenu(menuLaporan, sectionLaporan);
-                            } else {
-                                switchMenu(menuModis, sectionModis);
-                            }
+                        await loadInputStateFromCache();
+                        alertSuccessUpload.style.display = 'none';
+                        cacheInfo.style.display = 'block';
+                        const hasFilter = updateMenuLockStatus();
+                        if (hasFilter) {
+                            applyFilterAndRender();
+                            switchToSection('sectionLaporan');
+                            scrollToLastUpdatedRow();
+                        } else {
+                            switchToSection('sectionModis');
                         }
+                    } else {
+                        switchToSection('sectionUpload');
                     }
+                };
+                request.onerror = function() {
+                    switchToSection('sectionUpload');
                 };
             } catch (err) {
                 console.error('Gagal memuat cache:', err);
+                switchToSection('sectionUpload');
             }
         }
 
         function getFilterCacheKey() {
-            return selectedAccount ? `so_filter_${selectedAccount}` : null;
+            return `so_filter_${selectedAccount}`;
         }
 
         function saveFilterToCache() {
@@ -2022,224 +1699,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             renderTable(currentFilteredItems);
         }
 
-        function checkAccountCache() {
-            const savedAccount = localStorage.getItem('so_user_account');
-            if (savedAccount) {
-                setAccount(savedAccount);
-            } else {
-                hideRestrictedMenus();
-                switchMenu(menuAkun, sectionAkun);
-            }
+        function scrollToLastUpdatedRow() {
+            if (!lastUpdatedPlumdKey) return;
+            setTimeout(() => {
+                const targetRow = document.getElementById(`rowItem_${escapeHtml(lastUpdatedPlumdKey)}`);
+                if (targetRow) {
+                    targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 150);
         }
 
-        async function setAccount(accountName) {
-            selectedAccount = accountName;
-            localStorage.setItem('so_user_account', accountName);
-            
-            lblAccountName.innerText = accountName;
-            txtMenuAkun.innerText = `Akun: ${accountName}`;
-            activeAccountDisplay.style.display = 'flex';
-            accountSelectionBox.style.display = 'none';
-            sidebarFooterAction.style.display = 'block';
+        function switchToSection(sectionId) {
+            const targetSection = sectionMap[sectionId];
+            if (!targetSection) return;
 
-            if (selectedAccount === 'Admin') {
-                showAdminMenuOnly();
+            const targetOption = footerMenuDropdown.querySelector(`option[value="${sectionId}"]`);
+            if (targetOption && targetOption.disabled) {
+                showToast('Pilih Modis / Shelfing terlebih dahulu.', 'error');
+                footerMenuDropdown.value = currentActiveSectionId;
+                return;
+            }
+
+            Object.values(sectionMap).forEach(sec => sec.classList.remove('active'));
+            currentActiveSectionId = sectionId;
+            footerMenuDropdown.value = sectionId;
+
+            if (sectionId === 'sectionAdminDB') {
                 loadAdminDatabaseData();
-                switchMenu(menuAdminDB, sectionAdminDB);
-            } else {
-                showRestrictedMenus();
-
-                if (globalProcessedItems.length > 0) {
-                    await loadInputStateFromCache();
-                    const hasFilter = updateMenuLockStatus();
-                    if (hasFilter) {
-                        applyFilterAndRender();
-                        switchMenu(menuLaporan, sectionLaporan);
-                    } else {
-                        switchMenu(menuModis, sectionModis);
-                    }
-                }
+            } else if (sectionId === 'sectionHasilAkhir') {
+                renderTableHasilAkhir();
             }
 
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-        }
-
-        function showAdminMenuOnly() {
-            navAdminOnly.style.display = 'block';
-            navRestrictedList.forEach(item => {
-                item.style.display = 'none';
-            });
-        }
-
-        function showRestrictedMenus() {
-            navAdminOnly.style.display = 'none';
-            navRestrictedList.forEach(item => {
-                item.style.display = 'block';
-            });
-            updateMenuLockStatus();
-        }
-
-        function hideRestrictedMenus() {
-            navAdminOnly.style.display = 'none';
-            navRestrictedList.forEach(item => {
-                item.style.display = 'none';
-            });
-        }
-
-        function openAccessCodeModal() {
-            txtAccessCode.value = '';
-            accessCodeError.style.display = 'none';
-            accessCodeModal.classList.add('active');
             setTimeout(() => {
-                txtAccessCode.focus();
-            }, 100);
-        }
-
-        function closeAccessCodeModal() {
-            accessCodeModal.classList.remove('active');
-            txtAccessCode.value = '';
-            accessCodeError.style.display = 'none';
-        }
-
-        function verifyAccessCode() {
-            const inputCode = txtAccessCode.value;
-            if (inputCode === '@@@@@') {
-                closeAccessCodeModal();
-                setAccount('Admin');
-            } else {
-                accessCodeError.style.display = 'block';
-                txtAccessCode.value = '';
-                txtAccessCode.focus();
-            }
-        }
-
-        btnSubmitAccessCode.addEventListener('click', verifyAccessCode);
-        btnCancelAccessCode.addEventListener('click', closeAccessCodeModal);
-
-        txtAccessCode.addEventListener('keyup', function(e) {
-            if (e.key === 'Enter') {
-                verifyAccessCode();
-            }
-        });
-
-        accountBtns.forEach(btn => {
-            btn.addEventListener('click', async function() {
-                const acc = this.getAttribute('data-account');
-                
-                if (acc === 'Admin') {
-                    openAccessCodeModal();
-                    return;
-                }
-
-                await setAccount(acc);
-
-                if (globalProcessedItems.length > 0) {
-                    const hasFilter = updateMenuLockStatus();
-                    if (hasFilter) {
-                        switchMenu(menuLaporan, sectionLaporan);
-                    } else {
-                        switchMenu(menuModis, sectionModis);
-                    }
-                } else {
-                    switchMenu(menuUpload, sectionUpload);
-                }
-            });
-        });
-
-        btnGantiAkun.addEventListener('click', function() {
-            localStorage.removeItem('so_user_account');
-            selectedAccount = null;
-            txtMenuAkun.innerText = 'Pilih Akun';
-            activeAccountDisplay.style.display = 'none';
-            accountSelectionBox.style.display = 'block';
-            sidebarFooterAction.style.display = 'none';
-            hideRestrictedMenus();
-            switchMenu(menuAkun, sectionAkun);
-        });
-
-        toggleBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            sidebar.classList.toggle('open');
-        });
-
-        mainContent.addEventListener('click', function() {
-            if (sidebar.classList.contains('open')) {
-                sidebar.classList.remove('open');
-            }
-        });
-
-        function switchMenu(activeMenu, activeSection) {
-            if (activeMenu.parentElement.classList.contains('disabled')) return;
-
-            menuAkun.classList.remove('active');
-            if (menuAdminDB) menuAdminDB.classList.remove('active');
-            menuUpload.classList.remove('active');
-            menuModis.classList.remove('active');
-            menuLaporan.classList.remove('active');
-            menuHasilAkhir.classList.remove('active');
-            if (menuUploadSelisihPLU) menuUploadSelisihPLU.classList.remove('active');
-
-            sectionAkun.classList.remove('active');
-            sectionAdminDB.classList.remove('active');
-            sectionUpload.classList.remove('active');
-            sectionModis.classList.remove('active');
-            sectionLaporan.classList.remove('active');
-            sectionHasilAkhir.classList.remove('active');
-            sectionUploadSelisihPLU.classList.remove('active');
-
-            activeMenu.classList.add('active');
-            
-            setTimeout(() => {
-                activeSection.classList.add('active');
-                if (activeSection === sectionLaporan) {
+                targetSection.classList.add('active');
+                if (sectionId === 'sectionLaporan') {
                     searchInput.focus();
                 }
             }, 50);
-
-            sidebar.classList.remove('open');
         }
 
-        menuAkun.addEventListener('click', function() {
-            switchMenu(menuAkun, sectionAkun);
+        footerMenuDropdown.addEventListener('change', function() {
+            switchToSection(this.value);
         });
-
-        if (menuAdminDB) {
-            menuAdminDB.addEventListener('click', function() {
-                loadAdminDatabaseData();
-                switchMenu(menuAdminDB, sectionAdminDB);
-            });
-        }
-
-        menuUpload.addEventListener('click', function() {
-            if (!selectedAccount) return;
-            switchMenu(menuUpload, sectionUpload);
-        });
-
-        menuModis.addEventListener('click', function() {
-            if (!selectedAccount) return;
-            switchMenu(menuModis, sectionModis);
-        });
-
-        menuLaporan.addEventListener('click', function() {
-            if (!selectedAccount) return;
-            switchMenu(menuLaporan, sectionLaporan);
-            setTimeout(() => { searchInput.focus(); }, 100);
-        });
-
-        menuHasilAkhir.addEventListener('click', function() {
-            if (!selectedAccount) return;
-            renderTableHasilAkhir();
-            switchMenu(menuHasilAkhir, sectionHasilAkhir);
-        });
-
-        if (menuUploadSelisihPLU) {
-            menuUploadSelisihPLU.addEventListener('click', function() {
-                if (!selectedAccount) return;
-                switchMenu(menuUploadSelisihPLU, sectionUploadSelisihPLU);
-            });
-        }
 
         async function loadAdminDatabaseData() {
             adminTablesContainer.innerHTML = `<div style="text-align: left; color: var(--text-sub); padding: 16px;">Memuat data dari database...</div>`;
@@ -2544,7 +2045,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         window.addEventListener('DOMContentLoaded', function() {
-            checkAccountCache();
+            updateMenuLockStatus();
             loadFromCache();
             if (window.lucide) {
                 lucide.createIcons();
@@ -2568,7 +2069,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         processData(data);
                         cacheInfo.style.display = 'none';
                         alertSuccessUpload.style.display = 'block';
-                        switchMenu(menuModis, sectionModis);
+                        switchToSection('sectionModis');
                     } else {
                         alertError.innerText = 'Format data JSON tidak sesuai atau struktur "data" tidak ditemukan.';
                         alertError.style.display = 'block';
@@ -2674,8 +2175,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         btnTampilkanFilter.addEventListener('click', function() {
             saveFilterToCache();
             applyFilterAndRender();
-            switchMenu(menuLaporan, sectionLaporan);
-            setTimeout(() => { searchInput.focus(); }, 100);
+            switchToSection('sectionLaporan');
+            scrollToLastUpdatedRow();
         });
 
         function performSearch(query) {
@@ -2712,7 +2213,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             performSearch(this.value);
         });
 
-        // Tombol Refresh di Samping Kiri Kotak Pencarian
         btnRefreshSearch.addEventListener('click', function() {
             searchInput.value = '';
             renderTable(currentFilteredItems);
@@ -2758,22 +2258,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         btnCloseScanModal.addEventListener('click', stopScanner);
 
-        // Fitur Tombol Ringkasan Selisih (Hanya Menampilkan Nilai Selisih Minus)
-        btnRingkasanSelisih.addEventListener('click', function() {
-            if (currentFilteredItems.length === 0) {
-                showToast('Tidak ada data aktif.', 'error');
-                return;
-            }
-            const filteredSelisihMinus = currentFilteredItems.filter(item => {
-                const stokLpp = (parseInt(item.QTY) || 0) + (parseInt(item.NPB) || 0);
-                let selisih = item.STOK_FISIK === undefined ? -stokLpp : (item.STOK_FISIK - stokLpp);
-                return selisih < 0; // Hanya ambil yang minus (< 0)
-            });
-            renderTable(filteredSelisihMinus);
-            showToast(`Menampilkan ${filteredSelisihMinus.length} item selisih minus.`, 'success');
-        });
-
-        // Fitur Tombol Item Belum Input/ITT (LPPTK selain 0 dan STOK_FISIK masih undefined)
         btnItemBelumInput.addEventListener('click', function() {
             if (currentFilteredItems.length === 0) {
                 showToast('Tidak ada data aktif.', 'error');
@@ -3064,7 +2548,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             try {
                 const formData = new FormData();
                 formData.append('action', 'upload_db');
-                formData.append('account', selectedAccount || 'Unknown');
+                formData.append('account', selectedAccount);
                 formData.append('items', JSON.stringify(currentSelisihSearchResult));
 
                 const response = await fetch(window.location.href, {
@@ -3133,7 +2617,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             try {
                 const formData = new FormData();
                 formData.append('action', 'upload_db');
-                formData.append('account', selectedAccount || 'Unknown');
+                formData.append('account', selectedAccount);
                 formData.append('items', JSON.stringify(payloadItems));
 
                 const response = await fetch(window.location.href, {
@@ -3295,9 +2779,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         btnSalinHasilAkhir.addEventListener('click', copyHasilAkhir);
 
         async function resetAccountData() {
-            if (!selectedAccount) return;
-            
-            if (!confirm(`Apakah kamu yakin ingin mereset semua filter, inputan stok fisik, dan history untuk ${selectedAccount}?`)) {
+            if (!confirm(`Apakah kamu yakin ingin mereset semua filter, inputan stok fisik, dan history untuk akun ${selectedAccount}?`)) {
                 return;
             }
 
@@ -3319,8 +2801,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             await saveInputStateToCache();
 
             updateMenuLockStatus();
-            
-            switchMenu(menuModis, sectionModis);
+            switchToSection('sectionModis');
 
             showToast('Data dan filter akun berhasil direset.', 'success');
         }

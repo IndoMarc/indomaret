@@ -228,14 +228,6 @@ body {
     padding: 0 0 64px;
 }
 
-header {
-    text-align: center;
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-    width: 100%;
-}
-
 h1 {
     font-family: 'Source Serif 4', Georgia, serif;
     font-size: 24px;
@@ -593,10 +585,6 @@ nav.side-pager span.page-info {
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1></h1>
-  </header>
-
   <form class="search-form" method="get" action="">
     <textarea class="search-input" name="q" placeholder="Ketik PLU, Barcode, atau Nama Produk ( Dipisah spasi atau enter )..." autofocus><?= e($q) ?></textarea>
     

@@ -113,14 +113,7 @@ body{
   -webkit-font-smoothing: antialiased;
 }
 
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 64px}
-header{
-  text-align:center;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  width: 100%;
-}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
 h1{
   font-family: 'Source Serif 4', Georgia, serif;
   font-weight: 500;
@@ -129,7 +122,6 @@ h1{
   letter-spacing: -0.4px;
   color: var(--text-main);
 }
-body.has-q header{padding:20px 0 16px}
 
 form.search{
   max-width:720px;
@@ -296,10 +288,6 @@ nav.pager .off{opacity:.4;pointer-events:none}
 </head>
 <body class="<?= $q !== '' ? 'has-q' : '' ?>">
 <div class="wrap">
-  <header>
-    <h1></h1>
-  </header>
-
   <form class="search" id="searchForm" method="get" action="">
     <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input type="search" id="searchInput" name="q" value="<?= e($q) ?>" placeholder="Ketik PLU, Barcode, atau Nama Produk" autofocus autocomplete="off">

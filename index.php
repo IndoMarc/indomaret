@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>INDOMARET</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -481,7 +481,7 @@
         .section-title {
             font-size: 13px;
             font-weight: 600;
-			text-align: center;
+            text-align: center;
             color: var(--text-sub);
             margin-bottom: 12px;
             text-transform: uppercase;
@@ -676,7 +676,7 @@
                     <span>Buat QRCode</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
-                <a href="stock_opname.php" target="_self" class="menu-item">
+                <a href="stock_opname.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                     <span>Stock Opname</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
@@ -709,7 +709,7 @@
             </nav>
         </div>
 
-        <div class="sidebar-footer">~ M.H.R ~</div>
+        <div class="sidebar-footer">- &copy M.H.R For F8YF -</div>
     </aside>
 
     <main class="main-content">
@@ -722,10 +722,10 @@
                 <div class="announcement-box">
                     <div class="announcement-header">
                         <span class="announcement-badge">
-                            <span class="badge-dot"></span> Pengumuman
+                            <span class="badge-dot"></span> Informasi
                         </span>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">Update data 02 Desember 2026 ...</div>
+                    <div class="announcement-text-box" id="announcementText">• 02/12/2026 - Update Data Produk &#10• 04/12/2026 - Update UI Stock Opname</div>
                 </div>
 
                 <!-- Akses Cepat Menu -->
@@ -739,7 +739,7 @@
                             <div class="quick-card-title">Cek Harga Produk</div>
                         </div>
 
-                        <div class="quick-card" onclick="window.location.href='stock_opname.php'">
+                        <div class="quick-card" onclick="openMenuByUrl('stock_opname.php', 'Stock Opname')">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                             </div>
@@ -792,7 +792,6 @@
         const menuItems = document.querySelectorAll('.menu-item');
 
         const directNavigateUrls = new Set([
-            'stock_opname.php',
             'http://192.168.137.1:3000/index2.html'
         ]);
 
