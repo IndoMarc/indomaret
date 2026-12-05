@@ -1079,7 +1079,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     <div class="form-box">
                         <div class="download-box">
                             <span class="download-text">Sebelum Upload Data, silakan download data stok terlebih dahulu melalui tombol berikut:</span>
-                            <a href="http://192.168.137.1:3000/data_so.html" class="btn-download">Download Data Stok</a>
+                            <a href="http://192.168.137.1:3000/data_so.html" target="_blank" class="btn-download">Download Data Stok</a>
                             <span class="wifi-note">Pastikan tersambung ke WiFi komputer kasir sebelum klik tombol download.</span>
                         </div>
 

@@ -696,7 +696,7 @@
                     <span>POS Kasir Manualan</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
-                <a href="http://192.168.137.1:3000/index2.html" target="_self" class="menu-item">
+                <a href="http://192.168.137.1:3000/index2.html" target="_blank" rel="noopener noreferrer" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>
                     <span>Rekap Kas Induk &amp; Anak</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
@@ -725,7 +725,7 @@
                             <span class="badge-dot"></span> Informasi
                         </span>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">• 02/12/2026 - Update Data Produk &#10• 04/12/2026 - Update UI Stock Opname</div>
+                    <div class="announcement-text-box" id="announcementText">&#10• 04/12/2026 - Update UI Stock Opname &#10• 05/12/2026 - Update Data Produk &#10• 05/12/2026 - Update Index.php &#10• 05/12/2026 - Fix Tombol Download Data Stok</div>
                 </div>
 
                 <!-- Akses Cepat Menu -->
@@ -791,11 +791,30 @@
         const loadingText = document.getElementById('loadingText');
         const menuItems = document.querySelectorAll('.menu-item');
 
-        const directNavigateUrls = new Set([
+        const LAST_MENU_STORAGE_KEY = 'indomaret_last_opened_menu_v1';
+
+        const newTabUrls = new Set([
             'http://192.168.137.1:3000/index2.html'
         ]);
 
         let hintDismissed = false;
+
+        function saveLastMenu(state) {
+            try {
+                localStorage.setItem(LAST_MENU_STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                // Abaikan jika storage penuh atau diblokir browser
+            }
+        }
+
+        function getLastMenu() {
+            try {
+                const raw = localStorage.getItem(LAST_MENU_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (err) {
+                return null;
+            }
+        }
 
         function dismissMenuHint() {
             if (hintDismissed) return;
@@ -821,19 +840,49 @@
             iframeLoading.classList.remove('active');
         }
 
-        function openMenuByUrl(url, label) {
-            if (directNavigateUrls.has(url)) {
-                window.location.href = url;
-                return;
-            }
-
+        function setActiveMenuItem(matcherFn) {
             menuItems.forEach(function (item) {
-                const itemUrl = item.getAttribute('href');
-                if (itemUrl === url) {
+                if (matcherFn(item)) {
                     item.classList.add('active');
                 } else {
                     item.classList.remove('active');
                 }
+            });
+        }
+
+        function openInNewTab(url) {
+            dismissMenuHint();
+            setSidebarOpen(false);
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function openDashboard(shouldSave = true) {
+            setActiveMenuItem(function (item) {
+                return item.dataset.dashboard === 'true';
+            });
+            activeMenuTitle.textContent = 'Beranda';
+            hideLoading();
+            contentFrame.classList.add('is-hidden');
+            contentFrame.setAttribute('src', 'about:blank');
+            dashboardView.classList.remove('is-hidden');
+
+            if (shouldSave) {
+                saveLastMenu({
+                    isDashboard: true,
+                    url: '#dashboard',
+                    label: 'Beranda'
+                });
+            }
+        }
+
+        function openMenuByUrl(url, label, shouldSave = true) {
+            if (newTabUrls.has(url)) {
+                openInNewTab(url);
+                return;
+            }
+
+            setActiveMenuItem(function (item) {
+                return item.getAttribute('href') === url;
             });
 
             activeMenuTitle.textContent = label;
@@ -841,9 +890,43 @@
             contentFrame.classList.remove('is-hidden');
             showLoading(label);
             contentFrame.setAttribute('src', url);
+
+            if (shouldSave) {
+                saveLastMenu({
+                    isDashboard: false,
+                    url: url,
+                    label: label
+                });
+            }
+        }
+
+        function restoreLastMenu() {
+            const saved = getLastMenu();
+            if (!saved || saved.isDashboard) {
+                openDashboard(false);
+                return;
+            }
+
+            if (newTabUrls.has(saved.url)) {
+                openDashboard(false);
+                return;
+            }
+
+            const matchedItem = Array.from(menuItems).find(function (item) {
+                return item.getAttribute('href') === saved.url && item.dataset.dashboard !== 'true';
+            });
+
+            if (matchedItem) {
+                const label = saved.label || matchedItem.querySelector('span').textContent.trim();
+                openMenuByUrl(saved.url, label, false);
+            } else {
+                openDashboard(false);
+            }
         }
 
         window.addEventListener('DOMContentLoaded', function () {
+            restoreLastMenu();
+
             setTimeout(function () {
                 if (!hintDismissed && !document.body.classList.contains('sidebar-open')) {
                     menuHintPointer.classList.add('show');
@@ -878,9 +961,9 @@
                 const url = this.getAttribute('href');
                 const isDashboard = this.dataset.dashboard === 'true';
 
-                if (!isDashboard && directNavigateUrls.has(url)) {
-                    dismissMenuHint();
-                    setSidebarOpen(false);
+                if (!isDashboard && newTabUrls.has(url)) {
+                    e.preventDefault();
+                    openInNewTab(url);
                     return;
                 }
 
@@ -888,24 +971,12 @@
                 dismissMenuHint();
 
                 const label = this.querySelector('span').textContent.trim();
-
-                menuItems.forEach(function (item) {
-                    item.classList.remove('active');
-                });
-                this.classList.add('active');
-                activeMenuTitle.textContent = label;
                 setSidebarOpen(false);
 
                 if (isDashboard) {
-                    hideLoading();
-                    contentFrame.classList.add('is-hidden');
-                    contentFrame.setAttribute('src', 'about:blank');
-                    dashboardView.classList.remove('is-hidden');
+                    openDashboard(true);
                 } else {
-                    dashboardView.classList.add('is-hidden');
-                    contentFrame.classList.remove('is-hidden');
-                    showLoading(label);
-                    contentFrame.setAttribute('src', url);
+                    openMenuByUrl(url, label, true);
                 }
             });
         });
