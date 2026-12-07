@@ -1,4 +1,50 @@
 <?php
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'load_api_so') {
+    header('Content-Type: application/json; charset=utf-8');
+
+    $url = 'http://192.168.137.1:3000/api/load-data-so';
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTPHEADER => [
+            'Accept: application/json',
+        ],
+    ]);
+
+    $response = curl_exec($ch);
+
+    if ($response === false) {
+        $error = curl_error($ch);
+        curl_close($ch);
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Gagal menghubungi API: ' . $error,
+        ]);
+        exit;
+    }
+
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $data = json_decode($response, true);
+
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Respons bukan JSON yang valid',
+            'raw' => $response,
+        ]);
+        exit;
+    }
+
+    http_response_code($httpCode >= 200 && $httpCode < 300 ? 200 : $httpCode);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'upload_db') {
     header('Content-Type: application/json');
@@ -132,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>STOCK OPNAME - F8YF</title>
+    <title>STOCK OPNAME</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -511,23 +557,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             font-weight: 500;
         }
 
-        .btn-download {
-            display: inline-block;
-            text-align: center;
-            background-color: var(--accent);
-            color: white;
-            padding: 11px;
-            font-size: 13px;
-            font-weight: 500;
-            border-radius: 10px;
-            text-decoration: none;
-            transition: background-color 0.2s;
-        }
-
-        .btn-download:hover {
-            background-color: var(--accent-hover);
-        }
-
         .btn-submit {
             background-color: var(--accent);
             color: white;
@@ -566,13 +595,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         .cache-info {
             font-size: 13px;
-            color: var(--accent);
+            color: var(--text-main);
             background-color: var(--accent-soft);
             border: 1px solid var(--border-strong);
             padding: 10px 14px;
             border-radius: 10px;
             margin-bottom: 12px;
             display: none;
+            line-height: 1.4;
+        }
+
+        .cache-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .cache-badge-new {
+            background-color: rgba(46, 125, 50, 0.15);
+            color: #2e7d32;
+            border: 1px solid rgba(46, 125, 50, 0.4);
+        }
+
+        .cache-badge-old {
+            background-color: rgba(240, 173, 78, 0.15);
+            color: #b07d12;
+            border: 1px solid rgba(240, 173, 78, 0.4);
         }
 
         .table-responsive {
@@ -1065,6 +1117,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        /* Kotak upload */
+        .upload-card { max-width: 440px; margin: 12px auto; padding: 22px 18px; }
+        .upload-head { text-align: center; margin-bottom: 18px; }
+        .upload-icon {
+            width: 54px; height: 54px; margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 16px; background: var(--accent-soft); color: var(--accent);
+        }
+        .upload-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 600; }
+        .upload-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+        .upload-card .download-box { margin-bottom: 0; padding: 12px; }
+        .btn-load { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-weight: 600; }
+        .btn-load:disabled { opacity: 0.6; cursor: wait; }
+        .upload-card .wifi-note { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+        .upload-divider {
+            display: flex; align-items: center; gap: 10px; margin: 16px 0;
+            color: var(--text-sub); font-size: 12px;
+        }
+        .upload-divider::before, .upload-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+        .dropzone {
+            position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 22px 12px; text-align: center; color: var(--accent);
+            border: 2px dashed var(--border-strong); border-radius: 14px; background: var(--bg-color);
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .dropzone:hover, .dropzone:focus-within, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+        .dropzone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .dropzone-title { color: var(--text-main); font-weight: 600; word-break: break-all; }
+        .dropzone-sub { font-size: 12px; color: var(--text-sub); }
+
+        /* Tabel lebih rapat ke tepi */
+        .content { padding: 4px; }
+        .card-laporan { padding: 5px; border-radius: 10px; }
+        .table-responsive { border-radius: 6px; }
+        th { padding: 7px 2px; letter-spacing: 0; }
+        td { padding: 5px 3px; }
+        #tableBody td:nth-child(1), .tableAdminCustom th:nth-child(1), .tableAdminCustom td:nth-child(1) { padding-left: 4px; }
+        .tableAdminCustom th:nth-child(5), .tableAdminCustom td:nth-child(5) { padding-right: 3px; }
+        .tableAdminCustom tfoot td, #tableHasilAkhirFoot td, #tableUploadSelisihFoot td { padding: 7px 3px; }
+        .td-history { padding: 2px 4px; }
+        .admin-table-container { margin-bottom: 8px; border-radius: 6px; }
+        .admin-table-header-title { padding: 7px 8px; }
+        .grand-total-box { margin-top: 8px; padding: 10px; border-radius: 6px; }
+        .search-box-container { margin-top: 6px; gap: 6px; }
+        .laporan-header-actions, .action-bar-hasil { margin-bottom: 6px; }
     </style>
 </head>
 <body>
@@ -1073,27 +1170,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         <main class="content" id="mainContent">
 
             <div id="sectionUpload" class="view-section active">
-                <div class="card">
+                <div class="card upload-card">
                     <div id="alertError" class="alert alert-error"></div>
 
-                    <div class="form-box">
-                        <div class="download-box">
-                            <span class="download-text">Sebelum Upload Data, silakan download data stok terlebih dahulu melalui tombol berikut:</span>
-                            <a href="http://192.168.137.1:3000/data_so.html" target="_blank" class="btn-download">Download Data Stok</a>
-                            <span class="wifi-note">Pastikan tersambung ke WiFi komputer kasir sebelum klik tombol download.</span>
-                        </div>
+                    <div class="upload-head">
+                        <div class="upload-icon"><i data-lucide="package-open" style="width: 26px; height: 26px;"></i></div>
+                        <div class="upload-title">Data Stok</div>
+                        <div class="upload-sub">Ambil dari server kasir atau pilih file JSON</div>
+                    </div>
 
-                        <div>
-                            <label for="json_file">Upload File Data Stok:</label>
-                            <input type="file" id="json_file" accept=".json">
-                        </div>
+                    <div class="download-box">
+                        <button type="button" id="btnLoadApiData" class="btn-submit btn-load">
+                            <i data-lucide="cloud-download" style="width: 18px; height: 18px;"></i> Memuat Data
+                        </button>
+                        <span class="wifi-note">
+                            <i data-lucide="wifi" style="width: 14px; height: 14px;"></i>
+                            Pastikan tersambung ke WiFi / jaringan komputer kasir.
+                        </span>
+                    </div>
+
+                    <div class="upload-divider"><span>atau</span></div>
+
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="json_file" accept=".json" aria-label="Upload file data stok JSON">
+                        <i data-lucide="file-up" style="width: 28px; height: 28px;"></i>
+                        <span class="dropzone-title" id="dropzoneTitle">Ketuk untuk pilih file</span>
+                        <span class="dropzone-sub">Format .json</span>
                     </div>
                 </div>
             </div>
 
             <div id="sectionModis" class="view-section">
                 <div id="alertSuccessUpload" class="alert alert-success">File JSON berhasil diproses. Silakan pilih filter.</div>
-                <div id="cacheInfo" class="cache-info">Data tersimpan di cache. Silakan pilih filter.</div>
+                <div id="cacheInfo" class="cache-info">
+                    <span id="cacheBadge" class="cache-badge">Status Cache</span>
+                    <div id="cacheDetails">Data tersimpan di cache. Silakan pilih filter.</div>
+                </div>
                 <div class="card">
                     <div class="form-box">
                         <div>
@@ -1143,7 +1255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             </thead>
                             <tbody id="tableBody">
                                 <tr>
-                                    <td colspan="6" style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data. Silakan unggah file JSON melalui menu Upload Stok.</td>
+                                    <td colspan="6" style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data. Silakan muat data atau unggah file JSON melalui menu Upload Stok.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1348,7 +1460,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
-        <div style="font-size: 14px; font-weight: 500;">Mengunggah data ke database...</div>
+        <div id="loadingText" style="font-size: 14px; font-weight: 500;">Memproses data...</div>
     </div>
 
     <script>
@@ -1378,6 +1490,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const btnExportExcel = document.getElementById('btnExportExcel');
         const txtSearchAdminPLU = document.getElementById('txtSearchAdminPLU');
 
+        const btnLoadApiData = document.getElementById('btnLoadApiData');
         const fileInput = document.getElementById('json_file');
         const tableBody = document.getElementById('tableBody');
         const tableHasilAkhirBody = document.getElementById('tableHasilAkhirBody');
@@ -1394,6 +1507,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const alertError = document.getElementById('alertError');
         const alertSuccessUpload = document.getElementById('alertSuccessUpload');
         const cacheInfo = document.getElementById('cacheInfo');
+        const cacheBadge = document.getElementById('cacheBadge');
+        const cacheDetails = document.getElementById('cacheDetails');
 
         const selectModis = document.getElementById('selectModis');
         const selectDariShelfing = document.getElementById('selectDariShelfing');
@@ -1426,6 +1541,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const toastNotification = document.getElementById('toastNotification');
         const toastMessage = document.getElementById('toastMessage');
         const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingText = document.getElementById('loadingText');
 
         let globalProcessedItems = [];
         let currentFilteredItems = [];
@@ -1476,7 +1592,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }, 3000);
         }
 
-        function showLoading() {
+        function showLoading(text = 'Memproses data...') {
+            if (loadingText) loadingText.innerText = text;
             loadingOverlay.classList.add('active');
         }
 
@@ -1516,7 +1633,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const db = await initDB();
                 const tx = db.transaction('data_store', 'readwrite');
                 const store = tx.objectStore('data_store');
-                store.put(data, 'cached_json');
+                
+                const cachePayload = {
+                    data: data,
+                    timestamp: new Date().toISOString()
+                };
+                
+                store.put(cachePayload, 'cached_json');
             } catch (err) {
                 console.error('Gagal menyimpan cache:', err);
             }
@@ -1601,6 +1724,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
         }
 
+        function formatDateTime(isoString) {
+            if (!isoString) return '';
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return '';
+            
+            const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const date = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            return `${date} pukul ${time}`;
+        }
+
+        function displayCacheStatusInfo(isNewlyLoaded, timestampIso) {
+            cacheInfo.style.display = 'block';
+            const formattedTime = formatDateTime(timestampIso);
+            const timeInfoStr = formattedTime ? ` (${formattedTime})` : '';
+
+            if (isNewlyLoaded) {
+                cacheBadge.className = 'cache-badge cache-badge-new';
+                cacheBadge.innerText = 'Data Stok Baru';
+                cacheDetails.innerHTML = `Data stok terbaru berhasil dimuat dan disimpan ke cache${timeInfoStr}. Silakan pilih filter.`;
+            } else {
+                cacheBadge.className = 'cache-badge cache-badge-old';
+                cacheBadge.innerText = 'Data Stok Lama';
+                cacheDetails.innerHTML = `Menggunakan data stok ${timeInfoStr}. Silakan pilih filter atau muat data ulang untuk memperbarui.`;
+            }
+        }
+
         async function loadFromCache() {
             try {
                 const db = await initDB();
@@ -1610,10 +1759,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 
                 request.onsuccess = async function() {
                     if (request.result) {
-                        processData(request.result);
+                        const cacheEntry = request.result;
+                        let rawData = cacheEntry;
+                        let timeIso = null;
+
+                        if (cacheEntry && cacheEntry.data) {
+                            rawData = cacheEntry.data;
+                            timeIso = cacheEntry.timestamp;
+                        }
+
+                        processData(rawData);
                         await loadInputStateFromCache();
                         alertSuccessUpload.style.display = 'none';
-                        cacheInfo.style.display = 'block';
+                        
+                        displayCacheStatusInfo(false, timeIso);
+
                         const hasFilter = updateMenuLockStatus();
                         if (hasFilter) {
                             applyFilterAndRender();
@@ -1944,7 +2104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 return;
             }
 
-            showLoading();
+            showLoading('Menghapus data...');
             try {
                 const formData = new FormData();
                 formData.append('action', 'delete_item_db');
@@ -2052,6 +2212,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
         });
 
+        async function handleLoadedJsonData(data, isApiSource = false) {
+            if (!data || !Array.isArray(data.data)) {
+                throw new Error('Format data JSON tidak sesuai atau struktur "data" tidak ditemukan.');
+            }
+
+            const nowIso = new Date().toISOString();
+            await saveToCache(data);
+            processData(data);
+            await loadInputStateFromCache();
+
+            alertSuccessUpload.style.display = 'none';
+            displayCacheStatusInfo(true, nowIso);
+
+            const hasFilter = updateMenuLockStatus();
+            if (hasFilter) {
+                applyFilterAndRender();
+                switchToSection('sectionLaporan');
+                scrollToLastUpdatedRow();
+            } else {
+                switchToSection('sectionModis');
+            }
+        }
+
+        if (btnLoadApiData) {
+            btnLoadApiData.addEventListener('click', async function() {
+                alertError.style.display = 'none';
+                btnLoadApiData.disabled = true;
+                showLoading('Memuat data stok dari server...');
+
+                try {
+                    const formData = new FormData();
+                    formData.append('action', 'load_api_so');
+
+                    const response = await fetch(window.location.href, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || data.success === false) {
+                        throw new Error(data.message || 'Gagal menghubungi API data stok.');
+                    }
+
+                    await handleLoadedJsonData(data, true);
+                    showToast('Data stok terbaru berhasil dimuat dan disimpan ke cache!', 'success');
+                } catch (err) {
+                    console.error(err);
+                    alertError.innerText = err.message || 'Terjadi kesalahan saat memuat data stok dari API.';
+                    alertError.style.display = 'block';
+                    showToast(err.message || 'Gagal memuat data stok.', 'error');
+                } finally {
+                    hideLoading();
+                    btnLoadApiData.disabled = false;
+                }
+            });
+        }
+
         fileInput.addEventListener('change', function() {
             const file = this.files[0];
             alertError.style.display = 'none';
@@ -2063,24 +2281,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             reader.onload = async function(e) {
                 try {
                     const data = JSON.parse(e.target.result);
-
-                    if (data && Array.isArray(data.data)) {
-                        await saveToCache(data);
-                        processData(data);
-                        cacheInfo.style.display = 'none';
-                        alertSuccessUpload.style.display = 'block';
-                        switchToSection('sectionModis');
-                    } else {
-                        alertError.innerText = 'Format data JSON tidak sesuai atau struktur "data" tidak ditemukan.';
-                        alertError.style.display = 'block';
-                    }
+                    await handleLoadedJsonData(data, false);
+                    showToast('File JSON berhasil dimuat dan disimpan ke cache!', 'success');
                 } catch (err) {
-                    alertError.innerText = 'Gagal membaca file JSON: Format file rusak atau bukan JSON.';
+                    alertError.innerText = err.message || 'Gagal membaca file JSON: Format file rusak atau bukan JSON.';
                     alertError.style.display = 'block';
                 }
             };
 
             reader.readAsText(file);
+        });
+
+        const dropzone = document.getElementById('dropzone');
+        const dropzoneTitle = document.getElementById('dropzoneTitle');
+        ['dragenter', 'dragover'].forEach(ev => fileInput.addEventListener(ev, () => dropzone.classList.add('dragover')));
+        ['dragleave', 'drop'].forEach(ev => fileInput.addEventListener(ev, () => dropzone.classList.remove('dragover')));
+        fileInput.addEventListener('click', () => { fileInput.value = ''; dropzoneTitle.innerText = 'Ketuk untuk pilih file'; });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) dropzoneTitle.innerText = fileInput.files[0].name;
         });
 
         function getItemUniqueKey(item) {
@@ -2414,7 +2632,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
 
             if (globalProcessedItems.length === 0) {
-                showToast('Data stok belum dimuat. Silakan upload file data stok terlebih dahulu.', 'error');
+                showToast('Data stok belum dimuat. Silakan muat data atau upload file data stok terlebih dahulu.', 'error');
                 return;
             }
 
@@ -2543,7 +2761,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
 
             btnUploadDBSelisihPLU.disabled = true;
-            showLoading();
+            showLoading('Mengunggah data ke database...');
 
             try {
                 const formData = new FormData();
@@ -2612,7 +2830,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             });
 
             btnUploadDB.disabled = true;
-            showLoading();
+            showLoading('Mengunggah data ke database...');
 
             try {
                 const formData = new FormData();
@@ -2779,7 +2997,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         btnSalinHasilAkhir.addEventListener('click', copyHasilAkhir);
 
         async function resetAccountData() {
-            if (!confirm(`Apakah kamu yakin ingin mereset semua filter, inputan stok fisik, dan history untuk akun ${selectedAccount}?`)) {
+            if (!confirm(`Apakah kamu yakin ingin mereset semua filter, inputan stok fisik, dan history ?`)) {
                 return;
             }
 

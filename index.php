@@ -24,7 +24,7 @@
             --overlay-bg: rgba(41, 38, 27, 0.42);
             --shadow: 0 2px 8px rgba(41, 38, 27, 0.05), 0 8px 24px rgba(41, 38, 27, 0.04);
             --sidebar-shadow: 4px 0 24px rgba(41, 38, 27, 0.14);
-            --sidebar-width: 290px;
+            --sidebar-width: 300px;
             --header-height: 52px;
         }
 
@@ -40,8 +40,8 @@
                 --accent: #d97757;
                 --accent-hover: #e48a6b;
                 --accent-soft: #3d332e;
-                --item-bg: #30302e;
-                --item-hover: #3a3a37;
+                --item-bg: #2a2a28;
+                --item-hover: #353532;
                 --overlay-bg: rgba(0, 0, 0, 0.62);
                 --shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.2);
                 --sidebar-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
@@ -121,9 +121,8 @@
 
         .active-menu-title {
             font-family: 'Source Serif 4', Georgia, serif;
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 600;
-            letter-spacing: -0.3px;
             line-height: 1.2;
             color: var(--text-main);
             text-align: center;
@@ -187,14 +186,14 @@
             visibility: visible;
         }
 
-        /* SIDEBAR */
+        /* SIDEBAR STRUCTURE */
         .sidebar {
             position: fixed;
             top: 0;
             left: 0;
             bottom: 0;
             width: var(--sidebar-width);
-            max-width: 85vw;
+            max-width: 88vw;
             background-color: var(--sidebar-bg);
             border-right: 1px solid var(--border);
             box-shadow: var(--sidebar-shadow);
@@ -211,7 +210,7 @@
 
         .sidebar-header {
             height: var(--header-height);
-            padding: 0 14px;
+            padding: 0 16px;
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -223,9 +222,7 @@
             font-family: 'Source Serif 4', Georgia, serif;
             font-size: 18px;
             font-weight: 600;
-            letter-spacing: 0.2px;
             color: var(--text-main);
-            white-space: nowrap;
         }
 
         .sidebar-close-btn {
@@ -250,31 +247,61 @@
         .sidebar-body {
             flex: 1;
             overflow-y: auto;
-            padding: 12px;
+            padding: 14px 12px 20px 12px;
+        }
+
+        /* MENU CATEGORY & LIST STYLING */
+        .menu-section {
+            margin-bottom: 20px;
+        }
+
+        .menu-section:last-child {
+            margin-bottom: 4px;
+        }
+
+        .menu-category-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            margin: 4px 6px 8px 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .menu-category-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            opacity: 0.8;
         }
 
         .menu-grid {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
         }
 
         .menu-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
             text-decoration: none;
             background: var(--item-bg);
             color: var(--text-main);
-            padding: 10px 12px;
-            border-radius: 10px;
+            padding: 9.5px 12px;
+            border-radius: 8px;
             font-size: 13.5px;
             font-weight: 500;
             line-height: 1.35;
             border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.18s ease;
+            position: relative;
             cursor: pointer;
         }
 
@@ -293,16 +320,17 @@
 
         .menu-item .arrow {
             flex-shrink: 0;
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             color: var(--text-sub);
-            opacity: 0.65;
-            transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+            opacity: 0.5;
+            transition: all 0.18s ease;
         }
 
         .menu-item:hover {
             background: var(--item-hover);
             border-color: var(--border-strong);
+            transform: translateX(2px);
         }
 
         .menu-item:hover .menu-icon,
@@ -311,14 +339,22 @@
             opacity: 1;
         }
 
-        .menu-item:hover .arrow {
-            transform: translateX(2px);
-        }
-
         .menu-item.active {
             background: var(--accent-soft);
             border-color: var(--accent);
             color: var(--accent);
+            font-weight: 600;
+        }
+
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            background-color: var(--accent);
+            border-radius: 0 3px 3px 0;
         }
 
         .menu-item.active .menu-icon,
@@ -339,9 +375,9 @@
         .sidebar-footer {
             flex-shrink: 0;
             text-align: center;
-            font-size: 10px;
+            font-size: 10.5px;
             color: var(--text-sub);
-            padding: 11px 12px;
+            padding: 12px;
             border-top: 1px solid var(--border);
             letter-spacing: 0.5px;
             background-color: var(--sidebar-bg);
@@ -366,7 +402,8 @@
             background-color: var(--bg-color);
         }
 
-        .content-frame.is-hidden {
+        .content-frame.is-hidden,
+        .dashboard-view.is-hidden {
             display: none;
         }
 
@@ -381,10 +418,6 @@
             position: relative;
         }
 
-        .dashboard-view.is-hidden {
-            display: none;
-        }
-
         .dashboard-container {
             width: 100%;
             max-width: 840px;
@@ -394,13 +427,12 @@
             z-index: 2;
         }
 
-        /* Animasi Latar Belakang Subtle */
         .bg-glow {
             position: absolute;
             width: 350px;
             height: 350px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(201, 100, 66, 0.12) 0%, rgba(0,0,0,0) 70%);
+            background: radial-gradient(circle, rgba(201, 100, 66, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
             top: -50px;
             right: -50px;
             pointer-events: none;
@@ -413,12 +445,11 @@
             100% { transform: scale(1.2) translate(-20px, 20px); opacity: 1; }
         }
 
-        /* Pengumuman Card */
         .announcement-box {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px 24px;
+            border-radius: 14px;
+            padding: 18px 20px;
             box-shadow: var(--shadow);
             animation: fadeInSlideUp 0.65s ease-out;
         }
@@ -463,29 +494,27 @@
             width: 100%;
             min-height: 90px;
             background: var(--bg-color);
-            border: 1px solid var(--border-strong);
-            border-radius: 12px;
-            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
             color: var(--text-main);
             font-family: inherit;
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 1.6;
             white-space: pre-wrap;
         }
 
-        /* Quick Shortcut Menu Cards */
         .quick-access-section {
             animation: fadeInSlideUp 0.8s ease-out;
         }
 
         .section-title {
-            font-size: 13px;
-            font-weight: 600;
-            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
             color: var(--text-sub);
-            margin-bottom: 12px;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
         }
 
         .quick-access-grid {
@@ -497,29 +526,28 @@
         .quick-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 15px 16px;
+            border-radius: 12px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             gap: 12px;
             text-decoration: none;
             color: var(--text-main);
             box-shadow: var(--shadow);
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: all 0.2s ease;
             cursor: pointer;
             min-width: 0;
         }
 
         .quick-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-2px);
             border-color: var(--accent);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
         }
 
         .quick-card-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
             background: var(--accent-soft);
             color: var(--accent);
             display: flex;
@@ -528,13 +556,8 @@
             flex-shrink: 0;
         }
 
-        .quick-card-icon svg {
-            width: 19px;
-            height: 19px;
-        }
-
         .quick-card-title {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
             line-height: 1.3;
         }
@@ -564,7 +587,7 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
+            transition: all 0.2s ease;
         }
 
         .iframe-loading.active {
@@ -574,8 +597,8 @@
         }
 
         .spinner {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             border: 3px solid var(--border-strong);
             border-top-color: var(--accent);
             border-radius: 50%;
@@ -635,7 +658,7 @@
 
     <aside class="sidebar" id="sidebar" aria-label="Menu Navigasi">
         <div class="sidebar-header">
-            <div class="sidebar-brand">Indomaret Web App</div>
+            <div class="sidebar-brand">Indomaret Web Apps</div>
             <button
                 type="button"
                 class="sidebar-close-btn"
@@ -650,66 +673,94 @@
         </div>
 
         <div class="sidebar-body">
-            <nav class="menu-grid">
-                <a href="#dashboard" data-dashboard="true" class="menu-item active">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                    <span>Beranda</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="cek_harga.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                    <span>Cek Harga Produk</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="scan_itt.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
-                    <span>Scan ITT PJR</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="plano.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
-                    <span>Cek Planogram</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="qr_code.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3v1h-3z"/></svg>
-                    <span>Buat QRCode</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="stock_opname.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                    <span>Stock Opname</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="sales_harian.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                    <span>Laporan Sales Harian</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="sales_palmur.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                    <span>Laporan Paling Murah</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="pos_manualan.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M6 8h4"/><path d="M6 12h8"/></svg>
-                    <span>POS Kasir Manualan</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="http://192.168.137.1:3000/index2.html" target="_blank" rel="noopener noreferrer" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>
-                    <span>Rekap Kas Induk &amp; Anak</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-                <a href="database.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                    <span>Pengaturan Database</span>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-            </nav>
+            <!-- GROUP 1: JARINGAN INTERNET PUBLIK -->
+            <div class="menu-section">
+                <div class="menu-category-title">Jaringan Internet Publik</div>
+                <nav class="menu-grid">
+                    <a href="#dashboard" data-dashboard="true" class="menu-item active">
+                        <!-- Beranda: Rumah -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <span>Beranda</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="cek_harga.php" target="contentFrame" class="menu-item">
+                        <!-- Cek Harga Produk: Tag Harga -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        <span>Cek Harga Produk</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="scan_itt.php" target="contentFrame" class="menu-item">
+                        <!-- Scan ITT PJR: Barcode Scanner -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="9" x2="7" y2="15"/><line x1="10.5" y1="8" x2="10.5" y2="16"/><line x1="14" y1="9" x2="14" y2="15"/><line x1="17" y1="8" x2="17" y2="16"/></svg>
+                        <span>Scan ITT PJR</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="planogram.php" target="contentFrame" class="menu-item">
+                        <!-- Cek Planogram: Rak / Layout Grid -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M9 3v7"/><path d="M15 3v7"/><path d="M7 10v11"/><path d="M17 10v11"/></svg>
+                        <span>Cek Planogram</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="qr_code.php" target="contentFrame" class="menu-item">
+                        <!-- Buat QRCode: QR Code -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3"/></svg>
+                        <span>Buat QRCode</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="pos_manualan.php" target="contentFrame" class="menu-item">
+                        <!-- POS Kasir Manualan: Kalkulator Kasir / Struk -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+                        <span>POS Kasir Manualan</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="sales_harian.php" target="contentFrame" class="menu-item">
+                        <!-- Laporan Sales Harian: Grafik Batang -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+                        <span>Laporan Sales Harian</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="sales_palmur.php" target="contentFrame" class="menu-item">
+                        <!-- Laporan Paling Murah: Persen / Diskon Promo -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>
+                        <span>Laporan Paling Murah</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="database.php" target="contentFrame" class="menu-item">
+                        <!-- View Table Database: Tabel Data -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
+                        <span>View Table Database</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- GROUP 2: JARINGAN INTERNET LOKAL -->
+            <div class="menu-section">
+                <div class="menu-category-title">Jaringan Internet Lokal</div>
+                <nav class="menu-grid">
+                    <a href="stock_opname.php" target="contentFrame" class="menu-item">
+                        <!-- Stock Opname: Checklist Inventaris -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+                        <span>Stock Opname</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="rekap_kas.php" target="contentFrame" class="menu-item">
+                        <!-- Rekap Kas POS: Dompet / Uang Kas -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><circle cx="17" cy="14" r="1.2"/></svg>
+                        <span>Rekap Kas POS</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                    <a href="cek_npb.php" target="contentFrame" class="menu-item">
+                        <!-- Cek Barang NPB: Dokumen / Surat Jalan Barang Masuk -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+                        <span>Cek Barang NPB</span>
+                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>
+                </nav>
+            </div>
         </div>
 
-        <div class="sidebar-footer">- &copy M.H.R For F8YF -</div>
+        <div class="sidebar-footer">- &copy M.H.R -</div>
     </aside>
 
     <main class="main-content">
@@ -718,44 +769,42 @@
             <div class="bg-glow"></div>
 
             <div class="dashboard-container">
-                <!-- Announcement Area -->
                 <div class="announcement-box">
                     <div class="announcement-header">
                         <span class="announcement-badge">
                             <span class="badge-dot"></span> Informasi
                         </span>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">&#10• 04/12/2026 - Update UI Stock Opname &#10• 05/12/2026 - Update Data Produk &#10• 05/12/2026 - Update Index.php &#10• 05/12/2026 - Fix Tombol Download Data Stok</div>
+                    <div class="announcement-text-box" id="announcementText">&#10• 07/12/2026 - Update Web Apps</div>
                 </div>
 
-                <!-- Akses Cepat Menu -->
                 <div class="quick-access-section">
                     <div class="section-title">Akses Cepat Menu</div>
                     <div class="quick-access-grid">
                         <div class="quick-card" onclick="openMenuByUrl('cek_harga.php', 'Cek Harga Produk')">
                             <div class="quick-card-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                             </div>
                             <div class="quick-card-title">Cek Harga Produk</div>
                         </div>
 
                         <div class="quick-card" onclick="openMenuByUrl('stock_opname.php', 'Stock Opname')">
                             <div class="quick-card-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
                             </div>
                             <div class="quick-card-title">Stock Opname</div>
                         </div>
 
                         <div class="quick-card" onclick="openMenuByUrl('sales_harian.php', 'Laporan Sales Harian')">
                             <div class="quick-card-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
                             </div>
                             <div class="quick-card-title">Laporan Sales Harian</div>
                         </div>
 
                         <div class="quick-card" onclick="openMenuByUrl('sales_palmur.php', 'Laporan Paling Murah')">
                             <div class="quick-card-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>
                             </div>
                             <div class="quick-card-title">Laporan Paling Murah</div>
                         </div>
@@ -792,10 +841,6 @@
         const menuItems = document.querySelectorAll('.menu-item');
 
         const LAST_MENU_STORAGE_KEY = 'indomaret_last_opened_menu_v1';
-
-        const newTabUrls = new Set([
-            'http://192.168.137.1:3000/index2.html'
-        ]);
 
         let hintDismissed = false;
 
@@ -850,12 +895,6 @@
             });
         }
 
-        function openInNewTab(url) {
-            dismissMenuHint();
-            setSidebarOpen(false);
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-
         function openDashboard(shouldSave = true) {
             setActiveMenuItem(function (item) {
                 return item.dataset.dashboard === 'true';
@@ -876,11 +915,6 @@
         }
 
         function openMenuByUrl(url, label, shouldSave = true) {
-            if (newTabUrls.has(url)) {
-                openInNewTab(url);
-                return;
-            }
-
             setActiveMenuItem(function (item) {
                 return item.getAttribute('href') === url;
             });
@@ -903,11 +937,6 @@
         function restoreLastMenu() {
             const saved = getLastMenu();
             if (!saved || saved.isDashboard) {
-                openDashboard(false);
-                return;
-            }
-
-            if (newTabUrls.has(saved.url)) {
                 openDashboard(false);
                 return;
             }
@@ -958,18 +987,11 @@
 
         menuItems.forEach(function (link) {
             link.addEventListener('click', function (e) {
-                const url = this.getAttribute('href');
-                const isDashboard = this.dataset.dashboard === 'true';
-
-                if (!isDashboard && newTabUrls.has(url)) {
-                    e.preventDefault();
-                    openInNewTab(url);
-                    return;
-                }
-
                 e.preventDefault();
                 dismissMenuHint();
 
+                const url = this.getAttribute('href');
+                const isDashboard = this.dataset.dashboard === 'true';
                 const label = this.querySelector('span').textContent.trim();
                 setSidebarOpen(false);
 
@@ -981,6 +1003,5 @@
             });
         });
     </script>
-
 </body>
 </html>

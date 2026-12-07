@@ -631,6 +631,57 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
         .toast-copy.show {
             opacity: 1;
         }
+
+        .loading-overlay-sales {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(41, 38, 27, 0.45);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 10001;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .loading-overlay-sales.active {
+            display: flex;
+        }
+
+        .loading-card-sales {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            min-width: 200px;
+            padding: 28px 32px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .spinner-sales {
+            width: 44px;
+            height: 44px;
+            border: 4px solid var(--accent-soft);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin-sales 0.8s linear infinite;
+        }
+
+        @keyframes spin-sales {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
     </style>
 </head>
 <body>
@@ -643,7 +694,7 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                 <div class="sales-title-header">SALES BULAN <?= strtoupper($bulan_names[$selected_bulan]) . " " . $selected_tahun ?></div>
             </div>
 
-            <form method="POST" action="">
+            <form method="POST" action="" id="formSaveSales">
                 <input type="hidden" name="action" value="save_sales">
                 <input type="hidden" name="bulan" value="<?= $selected_bulan ?>">
                 <input type="hidden" name="tahun" value="<?= $selected_tahun ?>">
@@ -692,7 +743,7 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                 </div>
 
                 <div class="btn-sales-actions">
-                    <button type="submit" class="btn-submit">Simpan Data</button>
+                    <button type="submit" class="btn-submit" id="btnSaveSales">Simpan Data</button>
                 </div>
 
                 <div class="table-container-sales" id="tableContainerSales">
@@ -806,6 +857,43 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
     </div>
 
     <div class="toast-copy" id="toastCopy">Teks laporan berhasil disalin!</div>
+
+    <div class="loading-overlay-sales" id="loadingOverlaySales" role="status">
+        <div class="loading-card-sales">
+            <div class="spinner-sales"></div>
+            <span>Menyimpan data...</span>
+        </div>
+    </div>
+
+    <script>
+        const formSaveSales = document.getElementById('formSaveSales');
+        const btnSaveSales = document.getElementById('btnSaveSales');
+        const loadingOverlaySales = document.getElementById('loadingOverlaySales');
+
+        function setLoadingSales(isLoading) {
+            loadingOverlaySales.classList.toggle('active', isLoading);
+            if (btnSaveSales) {
+                btnSaveSales.disabled = isLoading;
+                btnSaveSales.textContent = isLoading ? 'Menyimpan...' : 'Simpan Data';
+            }
+        }
+
+        if (formSaveSales) {
+            formSaveSales.addEventListener('submit', function(e) {
+                // Cegah data terkirim dua kali
+                if (btnSaveSales.disabled) {
+                    e.preventDefault();
+                    return;
+                }
+                setLoadingSales(true);
+            });
+        }
+
+        // Hilangkan loading jika halaman dibuka lagi lewat tombol Back
+        window.addEventListener('pageshow', function() {
+            setLoadingSales(false);
+        });
+    </script>
 
     <script>
         window.addEventListener('DOMContentLoaded', function() {

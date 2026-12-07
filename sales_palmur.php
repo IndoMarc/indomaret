@@ -344,6 +344,54 @@ $initialRowCount = max(10, count($formData));
             to { opacity: 1; transform: none; }
         }
 
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(41, 38, 27, 0.45);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            padding: 16px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+            animation: fade 0.15s ease;
+        }
+
+        .loading-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            min-width: 200px;
+            padding: 28px 32px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid var(--accent-soft);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-submit:disabled { opacity: 0.7; cursor: wait; }
+
         @media (max-width: 576px) {
             body { padding: 8px; }
             .container { padding: 12px; border-radius: 12px; }
@@ -411,7 +459,7 @@ $initialRowCount = max(10, count($formData));
 
         <div class="btn-group-bottom">
             <button type="button" onclick="addNewRow()" class="btn btn-add">+ Tambah Baris</button>
-            <button type="submit" onclick="setAction('save')" class="btn btn-submit">Simpan Data</button>
+            <button type="submit" onclick="setAction('save')" class="btn btn-submit" id="btnSave">Simpan Data</button>
         </div>
     </form>
 </div>
@@ -424,7 +472,36 @@ $initialRowCount = max(10, count($formData));
     </div>
 </div>
 
+<div class="loading-overlay" id="loadingOverlay" role="status">
+    <div class="loading-card">
+        <div class="spinner"></div>
+        <span>Menyimpan data...</span>
+    </div>
+</div>
+
 <script>
+const btnSave = document.getElementById('btnSave');
+
+function setLoading(isLoading) {
+    document.getElementById('loadingOverlay').classList.toggle('active', isLoading);
+    btnSave.disabled = isLoading;
+    btnSave.textContent = isLoading ? 'Menyimpan...' : 'Simpan Data';
+}
+
+document.getElementById('mainForm').addEventListener('submit', function(e) {
+    // Cegah data terkirim dua kali
+    if (btnSave.disabled) {
+        e.preventDefault();
+        return;
+    }
+    setLoading(true);
+});
+
+// Hilangkan loading jika halaman dibuka lagi lewat tombol Back
+window.addEventListener('pageshow', function() {
+    setLoading(false);
+});
+
 let totalRows = <?= $initialRowCount ?>;
 const days = ['Kamis', 'Jumat', 'Sabtu', 'Minggu', 'Senin', 'Selasa', 'Rabu'];
 
