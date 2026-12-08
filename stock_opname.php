@@ -1136,7 +1136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             <i data-lucide="external-link" style="width: 16px; height: 16px; color: var(--accent);"></i>
                             <span>Download Data Stok</span>
                         </div>
-                        <div class="download-url-pill">http://192.168.137.1:3000/data_stok.html</div>
+                        <div class="download-url-pill">http://192.168.43.1:3000/data_stok.html</div>
                         <button type="button" id="btnLoadApiData" class="btn-submit btn-load">
                             <i data-lucide="external-link" style="width: 18px; height: 18px;"></i> Buka Halaman Download
                         </button>
@@ -1448,7 +1448,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const txtSearchAdminPLU = document.getElementById('txtSearchAdminPLU');
 
         const btnLoadApiData = document.getElementById('btnLoadApiData');
-        const DATA_SO_URL = 'http://192.168.137.1:3000/data_stok.html';
+        const DATA_SO_URL = 'http://192.168.43.1:3000/data_stok.html';
         const fileInput = document.getElementById('json_file');
         const tableBody = document.getElementById('tableBody');
         const tableHasilAkhirBody = document.getElementById('tableHasilAkhirBody');
