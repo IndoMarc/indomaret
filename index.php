@@ -743,18 +743,13 @@
                         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
                         <span>Stock Opname</span>
                         <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                    </a>
-                    <a href="rekap_kas.php" target="contentFrame" class="menu-item">
-                        <!-- Rekap Kas POS: Dompet / Uang Kas -->
-                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><circle cx="17" cy="14" r="1.2"/></svg>
-                        <span>Rekap Kas POS</span>
-                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                    </a>
-                    <a href="cek_npb.php" target="contentFrame" class="menu-item">
-                        <!-- Cek Barang NPB: Dokumen / Surat Jalan Barang Masuk -->
-                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
-                        <span>Cek Barang NPB</span>
-                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                    </a>                 
+                    <a href="http://192.168.137.1:3000" target="_blank" class="menu-item external-link">
+                        <!-- Indomarc Apps: External App Grid Icon -->
+                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <span>Indomarc Apps</span>
+                        <!-- External Link Icon -->
+                        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
                 </nav>
             </div>
@@ -945,7 +940,7 @@
                 return item.getAttribute('href') === saved.url && item.dataset.dashboard !== 'true';
             });
 
-            if (matchedItem) {
+            if (matchedItem && !matchedItem.classList.contains('external-link')) {
                 const label = saved.label || matchedItem.querySelector('span').textContent.trim();
                 openMenuByUrl(saved.url, label, false);
             } else {
@@ -987,8 +982,15 @@
 
         menuItems.forEach(function (link) {
             link.addEventListener('click', function (e) {
-                e.preventDefault();
                 dismissMenuHint();
+
+                // Jika link eksternal (terbuka di tab baru)
+                if (this.getAttribute('target') === '_blank') {
+                    setSidebarOpen(false);
+                    return; // Biarkan peramban membuka tab baru secara standar
+                }
+
+                e.preventDefault();
 
                 const url = this.getAttribute('href');
                 const isDashboard = this.dataset.dashboard === 'true';

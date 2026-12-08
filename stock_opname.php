@@ -1,51 +1,4 @@
 <?php
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'load_api_so') {
-    header('Content-Type: application/json; charset=utf-8');
-
-    $url = 'http://192.168.137.1:3000/api/load-data-so';
-
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_HTTPHEADER => [
-            'Accept: application/json',
-        ],
-    ]);
-
-    $response = curl_exec($ch);
-
-    if ($response === false) {
-        $error = curl_error($ch);
-        curl_close($ch);
-        http_response_code(500);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Gagal menghubungi API: ' . $error,
-        ]);
-        exit;
-    }
-
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    $data = json_decode($response, true);
-
-    if (json_last_error() !== JSON_ERROR_NONE) {
-        http_response_code(500);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Respons bukan JSON yang valid',
-            'raw' => $response,
-        ]);
-        exit;
-    }
-
-    http_response_code($httpCode >= 200 && $httpCode < 300 ? 200 : $httpCode);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'upload_db') {
     header('Content-Type: application/json');
 
@@ -535,20 +488,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         .download-box {
-            background-color: var(--accent-soft);
-            border: 1px solid var(--border-strong);
-            border-radius: 12px;
-            padding: 16px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
             margin-bottom: 8px;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        .download-text {
+        .download-box-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-size: 13px;
+            font-weight: 600;
             color: var(--text-main);
-            line-height: 1.5;
+        }
+
+        .download-url-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            color: var(--text-main);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            word-break: break-all;
         }
 
         .wifi-note {
@@ -1119,17 +1086,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
         /* Kotak upload */
         .upload-card { max-width: 440px; margin: 12px auto; padding: 22px 18px; }
-        .upload-head { text-align: center; margin-bottom: 18px; }
-        .upload-icon {
-            width: 54px; height: 54px; margin: 0 auto 10px;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 16px; background: var(--accent-soft); color: var(--accent);
-        }
-        .upload-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 600; }
-        .upload-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
-        .upload-card .download-box { margin-bottom: 0; padding: 12px; }
-        .btn-load { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-weight: 600; }
-        .btn-load:disabled { opacity: 0.6; cursor: wait; }
+        .upload-card .download-box { margin-bottom: 0; padding: 14px; }
+        .btn-load { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; font-weight: 600; }
         .upload-card .wifi-note { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
         .upload-divider {
             display: flex; align-items: center; gap: 10px; margin: 16px 0;
@@ -1173,15 +1131,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <div class="card upload-card">
                     <div id="alertError" class="alert alert-error"></div>
 
-                    <div class="upload-head">
-                        <div class="upload-icon"><i data-lucide="package-open" style="width: 26px; height: 26px;"></i></div>
-                        <div class="upload-title">Data Stok</div>
-                        <div class="upload-sub">Ambil dari server kasir atau pilih file JSON</div>
-                    </div>
-
                     <div class="download-box">
+                        <div class="download-box-head">
+                            <i data-lucide="external-link" style="width: 16px; height: 16px; color: var(--accent);"></i>
+                            <span>Download Data Stok</span>
+                        </div>
+                        <div class="download-url-pill">http://192.168.137.1:3000/data_stok.html</div>
                         <button type="button" id="btnLoadApiData" class="btn-submit btn-load">
-                            <i data-lucide="cloud-download" style="width: 18px; height: 18px;"></i> Memuat Data
+                            <i data-lucide="external-link" style="width: 18px; height: 18px;"></i> Buka Halaman Download
                         </button>
                         <span class="wifi-note">
                             <i data-lucide="wifi" style="width: 14px; height: 14px;"></i>
@@ -1189,7 +1146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </span>
                     </div>
 
-                    <div class="upload-divider"><span>atau</span></div>
+                    <div class="upload-divider"><span>lalu unggah file .json</span></div>
 
                     <div class="dropzone" id="dropzone">
                         <input type="file" id="json_file" accept=".json" aria-label="Upload file data stok JSON">
@@ -1255,7 +1212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             </thead>
                             <tbody id="tableBody">
                                 <tr>
-                                    <td colspan="6" style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data. Silakan muat data atau unggah file JSON melalui menu Upload Stok.</td>
+                                    <td colspan="6" style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data. Silakan unduh atau unggah file JSON melalui menu Download & Upload Data.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1491,6 +1448,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const txtSearchAdminPLU = document.getElementById('txtSearchAdminPLU');
 
         const btnLoadApiData = document.getElementById('btnLoadApiData');
+        const DATA_SO_URL = 'http://192.168.137.1:3000/data_stok.html';
         const fileInput = document.getElementById('json_file');
         const tableBody = document.getElementById('tableBody');
         const tableHasilAkhirBody = document.getElementById('tableHasilAkhirBody');
@@ -1746,7 +1704,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             } else {
                 cacheBadge.className = 'cache-badge cache-badge-old';
                 cacheBadge.innerText = 'Data Stok Lama';
-                cacheDetails.innerHTML = `Menggunakan data stok ${timeInfoStr}. Silakan pilih filter atau muat data ulang untuk memperbarui.`;
+                cacheDetails.innerHTML = `Menggunakan data stok ${timeInfoStr}. Silakan pilih filter atau download data stok dan unggah ulang untuk memperbarui.`;
             }
         }
 
@@ -2236,36 +2194,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         if (btnLoadApiData) {
-            btnLoadApiData.addEventListener('click', async function() {
+            btnLoadApiData.addEventListener('click', function() {
                 alertError.style.display = 'none';
-                btnLoadApiData.disabled = true;
-                showLoading('Memuat data stok dari server...');
-
-                try {
-                    const formData = new FormData();
-                    formData.append('action', 'load_api_so');
-
-                    const response = await fetch(window.location.href, {
-                        method: 'POST',
-                        body: formData
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok || data.success === false) {
-                        throw new Error(data.message || 'Gagal menghubungi API data stok.');
-                    }
-
-                    await handleLoadedJsonData(data, true);
-                    showToast('Data stok terbaru berhasil dimuat dan disimpan ke cache!', 'success');
-                } catch (err) {
-                    console.error(err);
-                    alertError.innerText = err.message || 'Terjadi kesalahan saat memuat data stok dari API.';
+                const newWin = window.open(DATA_SO_URL, '_blank', 'noopener,noreferrer');
+                if (newWin) {
+                    showToast('Halaman data SO dibuka di tab baru.', 'success');
+                } else {
+                    alertError.innerText = 'Popup diblokir browser. Izinkan popup atau buka langsung: ' + DATA_SO_URL;
                     alertError.style.display = 'block';
-                    showToast(err.message || 'Gagal memuat data stok.', 'error');
-                } finally {
-                    hideLoading();
-                    btnLoadApiData.disabled = false;
+                    showToast('Izinkan popup untuk membuka tab baru.', 'error');
                 }
             });
         }
@@ -2632,7 +2569,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
 
             if (globalProcessedItems.length === 0) {
-                showToast('Data stok belum dimuat. Silakan muat data atau upload file data stok terlebih dahulu.', 'error');
+                showToast('Data stok belum dimuat. Silakan unduh atau upload file data stok terlebih dahulu.', 'error');
                 return;
             }
 
