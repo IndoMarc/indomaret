@@ -745,9 +745,9 @@
                         <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                     </a>                 
                     <a href="http://192.168.137.1:3000/index2.html" target="_blank" class="menu-item external-link">
-                        <!-- Indomarc Apps: External App Grid Icon -->
+                        <!-- Rekap Kas POS: External App Grid Icon -->
                         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                        <span>Indomarc Apps</span>
+                        <span>Rekap Kas POS.NET</span>
                         <!-- External Link Icon -->
                         <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
@@ -770,7 +770,7 @@
                             <span class="badge-dot"></span> Informasi
                         </span>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">&#10• 08/12/2026 - Update Web Apps</div>
+                    <div class="announcement-text-box" id="announcementText">&#10• 07/12/2026 - Update Web Apps</div>
                 </div>
 
                 <div class="quick-access-section">
