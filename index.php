@@ -695,12 +695,6 @@
                         <span>Scan ITT PJR</span>
                         <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                     </a>
-                    <a href="planogram.php" target="contentFrame" class="menu-item">
-                        <!-- Cek Planogram: Rak / Layout Grid -->
-                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M9 3v7"/><path d="M15 3v7"/><path d="M7 10v11"/><path d="M17 10v11"/></svg>
-                        <span>Cek Planogram</span>
-                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                    </a>
                     <a href="qr_code.php" target="contentFrame" class="menu-item">
                         <!-- Buat QRCode: QR Code -->
                         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3"/></svg>
@@ -724,13 +718,7 @@
                         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>
                         <span>Laporan Paling Murah</span>
                         <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                    </a>
-                    <a href="database.php" target="contentFrame" class="menu-item">
-                        <!-- View Table Database: Tabel Data -->
-                        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
-                        <span>View Table Database</span>
-                        <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                    </a>
+                    </a>                    
                 </nav>
             </div>
 
@@ -770,7 +758,7 @@
                             <span class="badge-dot"></span> Informasi
                         </span>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">&#10• 07/12/2026 - Update Web Apps</div>
+                    <div class="announcement-text-box" id="announcementText">&#10• 10/12/2026 - Update Data Produk</div>
                 </div>
 
                 <div class="quick-access-section">
