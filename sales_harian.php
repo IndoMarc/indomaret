@@ -1,18 +1,12 @@
-<?php 
-$host = 'db.fr-roub1.bengt.wasmernet.com';
-$port = '20184';
-$dbname = 'stock_opname';
-$dbuser = 'user_a2e7c23a';
-$dbpass = 'pw_XVc32h58LGUKszLr1XCGg8R8FVDzTAcy';
+<?php
+require_once __DIR__ . '/auth_toko.php';
+requireStoreLogin('Laporan Sales Harian');
 
-$pdo = null;
-$db_error = null;
-try {
-    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8", $dbuser, $dbpass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    $db_error = "Koneksi database gagal: " . $e->getMessage();
-}
+$kode_toko = $_SESSION['kode_toko'];
+$nama_toko = $_SESSION['nama_toko'];
+
+$pdo = getDbConnection();
+$db_error = $pdo ? null : "Koneksi database gagal.";
 
 $bulan_names = [
     1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -34,17 +28,39 @@ if ($prev_bulan < 1) {
     $prev_tahun--;
 }
 
-if ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_sales') {
+$clear_status = null; // 'success' | 'invalid_code' | 'error'
+$clear_message = null;
+$deleted_rows_count = 0;
+
+if ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'clear_sales') {
+    $access_code_input = isset($_POST['access_code']) ? strtoupper(trim($_POST['access_code'])) : '';
+    // Kode akses hapus mengikuti kode toko yang sedang login
+    if ($access_code_input !== $kode_toko) {
+        $clear_status = 'invalid_code';
+        $clear_message = 'Peringatan: Kode akses salah! Penghapusan isi tabel dibatalkan.';
+    } else {
+        try {
+            $stmt_del_all = $pdo->prepare("DELETE FROM sales_daily WHERE kode_toko=? AND bulan=? AND tahun=?");
+            $stmt_del_all->execute([$kode_toko, $selected_bulan, $selected_tahun]);
+            $deleted_rows_count = $stmt_del_all->rowCount();
+            $clear_status = 'success';
+            $clear_message = "Peringatan: Isi tabel toko {$kode_toko} ({$nama_toko}) untuk periode {$bulan_names[$selected_bulan]} {$selected_tahun} telah dihapus permanen dari database ({$deleted_rows_count} baris terhapus).";
+        } catch (PDOException $e) {
+            $clear_status = 'error';
+            $clear_message = "Gagal menghapus data dari database: " . $e->getMessage();
+        }
+    }
+} elseif ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_sales') {
     $target_spd = floatval(str_replace('.', '', $_POST['target_spd']));
     $target_akm_sales = floatval(str_replace('.', '', $_POST['target_akm_sales']));
 
-    $stmt = $pdo->prepare("INSERT INTO sales_target (bulan, tahun, target_spd, target_akm_sales) 
-                           VALUES (?, ?, ?, ?) 
+    $stmt = $pdo->prepare("INSERT INTO sales_target (kode_toko, bulan, tahun, target_spd, target_akm_sales)
+                           VALUES (?, ?, ?, ?, ?)
                            ON DUPLICATE KEY UPDATE target_spd=?, target_akm_sales=?");
-    $stmt->execute([$selected_bulan, $selected_tahun, $target_spd, $target_akm_sales, $target_spd, $target_akm_sales]);
+    $stmt->execute([$kode_toko, $selected_bulan, $selected_tahun, $target_spd, $target_akm_sales, $target_spd, $target_akm_sales]);
 
-    $stmt_daily = $pdo->prepare("INSERT INTO sales_daily (bulan, tahun, tgl, sales_harian, struk) 
-                                 VALUES (?, ?, ?, ?, ?) 
+    $stmt_daily = $pdo->prepare("INSERT INTO sales_daily (kode_toko, bulan, tahun, tgl, sales_harian, struk)
+                                 VALUES (?, ?, ?, ?, ?, ?)
                                  ON DUPLICATE KEY UPDATE sales_harian=?, struk=?");
 
     if (isset($_POST['daily']) && is_array($_POST['daily'])) {
@@ -55,10 +71,10 @@ if ($pdo && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && 
             if ($sales_raw !== '' || $struk_raw !== '') {
                 $sales = floatval(str_replace('.', '', $sales_raw));
                 $struk = floatval(str_replace('.', '', $struk_raw));
-                $stmt_daily->execute([$selected_bulan, $selected_tahun, $tgl, $sales, $struk, $sales, $struk]);
+                $stmt_daily->execute([$kode_toko, $selected_bulan, $selected_tahun, $tgl, $sales, $struk, $sales, $struk]);
             } else {
-                $stmt_del = $pdo->prepare("DELETE FROM sales_daily WHERE bulan=? AND tahun=? AND tgl=?");
-                $stmt_del->execute([$selected_bulan, $selected_tahun, $tgl]);
+                $stmt_del = $pdo->prepare("DELETE FROM sales_daily WHERE kode_toko=? AND bulan=? AND tahun=? AND tgl=?");
+                $stmt_del->execute([$kode_toko, $selected_bulan, $selected_tahun, $tgl]);
             }
         }
     }
@@ -70,19 +86,21 @@ $current_daily = [];
 $prev_daily_raw = [];
 
 if ($pdo) {
-    $stmt_target = $pdo->prepare("SELECT target_spd, target_akm_sales FROM sales_target WHERE bulan=? AND tahun=?");
-    $stmt_target->execute([$selected_bulan, $selected_tahun]);
+    $stmt_target = $pdo->prepare("SELECT target_spd, target_akm_sales FROM sales_target WHERE kode_toko=? AND bulan=? AND tahun=?");
+    $stmt_target->execute([$kode_toko, $selected_bulan, $selected_tahun]);
     $target = $stmt_target->fetch(PDO::FETCH_ASSOC);
 
     $target_spd = $target ? $target['target_spd'] : 0;
     $target_akm_sales = $target ? $target['target_akm_sales'] : 0;
 
-    $stmt_daily_curr = $pdo->prepare("SELECT tgl, sales_harian, struk FROM sales_daily WHERE bulan=? AND tahun=?");
-    $stmt_daily_curr->execute([$selected_bulan, $selected_tahun]);
-    $current_daily = $stmt_daily_curr->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+    if ($clear_status !== 'success') {
+        $stmt_daily_curr = $pdo->prepare("SELECT tgl, sales_harian, struk FROM sales_daily WHERE kode_toko=? AND bulan=? AND tahun=?");
+        $stmt_daily_curr->execute([$kode_toko, $selected_bulan, $selected_tahun]);
+        $current_daily = $stmt_daily_curr->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+    }
 
-    $stmt_prev = $pdo->prepare("SELECT tgl, sales_harian, struk FROM sales_daily WHERE bulan=? AND tahun=? ORDER BY tgl ASC");
-    $stmt_prev->execute([$prev_bulan, $prev_tahun]);
+    $stmt_prev = $pdo->prepare("SELECT tgl, sales_harian, struk FROM sales_daily WHERE kode_toko=? AND bulan=? AND tahun=? ORDER BY tgl ASC");
+    $stmt_prev->execute([$kode_toko, $prev_bulan, $prev_tahun]);
     $prev_daily_raw = $stmt_prev->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
 }
 
@@ -109,8 +127,8 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Laporan Sales Harian</title>
-    
+    <title>Laporan Sales Harian - <?= htmlspecialchars($kode_toko . ' ' . $nama_toko) ?></title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -126,6 +144,9 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             --accent: #c96442;
             --accent-hover: #b5573a;
             --accent-soft: #f4e9e2;
+            --danger: #d94e45;
+            --danger-hover: #be3f37;
+            --danger-soft: rgba(217, 78, 69, 0.12);
             --item-bg: #ffffff;
             --item-hover: #f5f4ee;
             --shadow: 0 1px 2px rgba(41, 38, 27, 0.04), 0 4px 16px rgba(41, 38, 27, 0.04);
@@ -142,6 +163,9 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                 --accent: #d97757;
                 --accent-hover: #e48a6b;
                 --accent-soft: #3d332e;
+                --danger: #e55c52;
+                --danger-hover: #f06e64;
+                --danger-soft: rgba(229, 92, 82, 0.16);
                 --item-bg: #30302e;
                 --item-hover: #3a3a37;
                 --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -249,6 +273,28 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
         }
 
         .btn-submit:active {
+            transform: scale(0.99);
+        }
+
+        .btn-clear-table {
+            background-color: var(--item-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-clear-table:hover {
+            background-color: var(--danger-soft);
+            color: var(--danger-hover);
+        }
+
+        .btn-clear-table:active {
             transform: scale(0.99);
         }
 
@@ -377,11 +423,42 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 
         .btn-sales-actions {
             display: flex;
-            gap: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
             align-items: center;
             justify-content: center;
             width: 100%;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+        }
+
+        .warning-banner-sales {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: var(--danger-soft);
+            border: 1px solid var(--danger);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .warning-banner-sales.show {
+            display: flex;
+        }
+
+        .warning-banner-close {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 4px;
         }
 
         .table-container-sales {
@@ -395,19 +472,19 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             width: 100%;
         }
 
-        table.main-table-sales { 
-            border-collapse: separate; 
+        table.main-table-sales {
+            border-collapse: separate;
             border-spacing: 0;
-            width: 100%; 
+            width: 100%;
             white-space: nowrap;
             font-size: 13px;
         }
 
-        table.main-table-sales th, table.main-table-sales td { 
-            border-right: 1px solid var(--border); 
-            border-bottom: 1px solid var(--border); 
-            padding: 10px 12px; 
-            text-align: center; 
+        table.main-table-sales th, table.main-table-sales td {
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: center;
             vertical-align: middle;
         }
 
@@ -415,8 +492,8 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             cursor: pointer;
         }
 
-        table.main-table-sales th { 
-            background-color: var(--item-hover); 
+        table.main-table-sales th {
+            background-color: var(--item-hover);
             color: var(--text-main);
             font-weight: 600;
             font-size: 12px;
@@ -442,7 +519,7 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             background-color: var(--accent-soft) !important;
         }
 
-        table.main-table-sales td.tgl-col { 
+        table.main-table-sales td.tgl-col {
             font-weight: 600;
             color: var(--text-main);
             background-color: var(--item-bg);
@@ -610,6 +687,152 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             border-color: var(--accent);
         }
 
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(41, 38, 27, 0.45);
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeCopyModal 0.15s ease;
+        }
+
+        .modal-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 20px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: popCopyModal 0.18s ease;
+        }
+
+        .modal-box h3 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            margin: 0 0 12px 0;
+            color: var(--text-main);
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            height: 500px;
+            font-family: 'Inter', monospace;
+            background: var(--item-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            resize: none;
+            outline: none;
+        }
+
+        @keyframes fadeCopyModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes popCopyModal {
+            from { opacity: 0; transform: translateY(6px) scale(0.98); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .confirm-modal-card {
+            max-width: 390px;
+        }
+
+        .confirm-title {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--danger);
+            margin-bottom: 8px;
+        }
+
+        .confirm-desc {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-sub);
+            margin-bottom: 14px;
+        }
+
+        .access-code-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .access-code-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .access-code-input {
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .access-code-error {
+            display: none;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--danger);
+            margin-top: 2px;
+        }
+
+        .access-code-error.show {
+            display: block;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-confirm-cancel {
+            background-color: var(--item-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-confirm-cancel:hover {
+            background-color: var(--item-hover);
+        }
+
+        .btn-confirm-danger {
+            background-color: var(--danger);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-confirm-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
         .toast-copy {
             position: fixed;
             bottom: 24px;
@@ -621,7 +844,7 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             border-radius: 20px;
             font-size: 13px;
             font-weight: 500;
-            z-index: 10000;
+            z-index: 10002;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
@@ -698,10 +921,10 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                 <input type="hidden" name="action" value="save_sales">
                 <input type="hidden" name="bulan" value="<?= $selected_bulan ?>">
                 <input type="hidden" name="tahun" value="<?= $selected_tahun ?>">
-                
+
                 <div class="target-section-sales collapsed" id="targetContainerSales">
                     <div class="target-section-header">
-                        <span class="target-section-title">Pengaturan Periode & Target</span>
+                        <span class="target-section-title">Pengaturan Periode &amp; Target</span>
                         <button type="button" class="btn-collapse" id="btnToggleCollapse">
                             <span id="collapseIcon">&#9660;</span>
                             <span id="collapseText">Tampilkan</span>
@@ -744,10 +967,20 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 
                 <div class="btn-sales-actions">
                     <button type="submit" class="btn-submit" id="btnSaveSales">Simpan Data</button>
+                    <button type="button" class="btn-clear-table" id="btnClearTable">Hapus Isi Tabel</button>
+                </div>
+
+                <div class="warning-banner-sales <?= $clear_message ? 'show' : '' ?>" id="warningBannerSales" role="alert">
+                    <span id="warningBannerText"><?= htmlspecialchars($clear_message ?? '') ?></span>
+                    <button type="button" class="warning-banner-close" id="btnCloseWarningBanner" aria-label="Tutup peringatan">&times;</button>
                 </div>
 
                 <div class="table-container-sales" id="tableContainerSales">
-                    <table class="main-table-sales" id="dataTableSales" data-bulan="<?= htmlspecialchars($bulan_names[$selected_bulan]) ?>" data-tahun="<?= $selected_tahun ?>">
+                    <table class="main-table-sales" id="dataTableSales"
+                           data-bulan="<?= htmlspecialchars($bulan_names[$selected_bulan]) ?>"
+                           data-tahun="<?= $selected_tahun ?>"
+                           data-kode-toko="<?= htmlspecialchars($kode_toko) ?>"
+                           data-nama-toko="<?= htmlspecialchars($nama_toko) ?>">
                         <thead>
                             <tr>
                                 <th rowspan="2">TGL</th>
@@ -771,11 +1004,11 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                             </tr>
                         </thead>
                         <tbody>
-                            <?php 
+                            <?php
                             $akm_sales = 0;
                             $akm_struk = 0;
 
-                            for ($tgl = 1; $tgl <= $num_days; $tgl++): 
+                            for ($tgl = 1; $tgl <= $num_days; $tgl++):
                                 $is_today = ($tgl === $current_day && $selected_bulan === $current_month && $selected_tahun === $current_year);
                                 $has_data = isset($current_daily[$tgl]);
                                 $sales_harian = $has_data ? floatval($current_daily[$tgl]['sales_harian']) : 0;
@@ -818,7 +1051,7 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                                 <td class="clickable-cell"><?= $has_data && $apc2 > 0 ? number_format($apc2, 0, ',', '.') : '-' ?></td>
                                 <td class="clickable-cell"><?= $has_data && $akm_sales > 0 ? round($pct_akm_sales) . '%' : '-' ?></td>
                                 <td class="clickable-cell"><?= $has_data && $spd > 0 ? number_format($pct_spd, 1, ',', '.') . '%' : '-' ?></td>
-                                
+
                                 <td class="clickable-cell <?= $has_data ? ($growth_spd >= 0 ? 'badge-positive-sales' : 'badge-negative-sales') : '' ?>">
                                     <?= $has_data ? number_format($growth_spd, 1, ',', '.') . '%' : '-' ?>
                                 </td>
@@ -834,9 +1067,42 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                     </table>
                 </div>
             </form>
-            
+
+            <form method="POST" action="" id="formClearSales" style="display:none;">
+                <input type="hidden" name="action" value="clear_sales">
+                <input type="hidden" name="bulan" value="<?= $selected_bulan ?>">
+                <input type="hidden" name="tahun" value="<?= $selected_tahun ?>">
+                <input type="hidden" name="access_code" id="hiddenAccessCode" value="">
+            </form>
+
             <form id="form_filter_sales" method="GET" action="" style="display:none;"></form>
         <?php endif; ?>
+    </div>
+
+    <div class="modal-overlay-sales" id="confirmClearModalSales" role="dialog" aria-modal="true" aria-labelledby="confirmClearTitle">
+        <div class="modal-card-sales confirm-modal-card">
+            <button type="button" class="btn-modal-close-x-sales" id="btnCloseConfirmModal">&times;</button>
+            <div class="confirm-title" id="confirmClearTitle">Peringatan Hapus Isi Tabel</div>
+            <p class="confirm-desc">
+                Seluruh data sales harian toko <strong><?= htmlspecialchars($kode_toko . ' - ' . $nama_toko) ?></strong> pada periode <strong><?= htmlspecialchars($bulan_names[$selected_bulan]) . " " . $selected_tahun ?></strong> akan langsung dihapus dari database. Masukkan kode toko sebagai kode akses untuk melanjutkan:
+            </p>
+            <div class="access-code-group">
+                <label for="accessCodeInput" class="access-code-label">Kode Akses (Kode Toko)</label>
+                <input type="text" id="accessCodeInput" class="search-input access-code-input" placeholder="Masukkan kode toko" autocomplete="off">
+                <span class="access-code-error" id="accessCodeError">Kode akses tidak valid. Masukkan kode toko yang sedang login untuk melanjutkan.</span>
+            </div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-confirm-cancel" id="btnCancelClear">Batal</button>
+                <button type="button" class="btn-confirm-danger" id="btnConfirmClear">Hapus Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalCopy">
+        <div class="modal-box">
+            <h3 id="modalTitle">Hasil Laporan</h3>
+            <textarea id="modalTextarea" class="modal-textarea" readonly></textarea>
+        </div>
     </div>
 
     <div class="modal-overlay-sales" id="viewModalSales">
@@ -861,16 +1127,25 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
     <div class="loading-overlay-sales" id="loadingOverlaySales" role="status">
         <div class="loading-card-sales">
             <div class="spinner-sales"></div>
-            <span>Menyimpan data...</span>
+            <span id="loadingTextSales">Menyimpan data...</span>
         </div>
     </div>
 
     <script>
+        const ACTIVE_STORE_CODE = <?= json_encode($kode_toko) ?>;
+        const ACTIVE_STORE_NAME = <?= json_encode($nama_toko) ?>;
+
         const formSaveSales = document.getElementById('formSaveSales');
+        const formClearSales = document.getElementById('formClearSales');
         const btnSaveSales = document.getElementById('btnSaveSales');
         const loadingOverlaySales = document.getElementById('loadingOverlaySales');
+        const loadingTextSales = document.getElementById('loadingTextSales');
+        let modalCopyTimer = null;
 
-        function setLoadingSales(isLoading) {
+        function setLoadingSales(isLoading, messageText) {
+            if (loadingTextSales && messageText) {
+                loadingTextSales.textContent = messageText;
+            }
             loadingOverlaySales.classList.toggle('active', isLoading);
             if (btnSaveSales) {
                 btnSaveSales.disabled = isLoading;
@@ -880,18 +1155,16 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 
         if (formSaveSales) {
             formSaveSales.addEventListener('submit', function(e) {
-                // Cegah data terkirim dua kali
                 if (btnSaveSales.disabled) {
                     e.preventDefault();
                     return;
                 }
-                setLoadingSales(true);
+                setLoadingSales(true, 'Menyimpan data...');
             });
         }
 
-        // Hilangkan loading jika halaman dibuka lagi lewat tombol Back
         window.addEventListener('pageshow', function() {
-            setLoadingSales(false);
+            setLoadingSales(false, 'Menyimpan data...');
         });
     </script>
 
@@ -902,6 +1175,10 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             if (rowHariH && tableContainer) {
                 rowHariH.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
+
+            <?php if ($clear_message): ?>
+            showToastMessage(<?= json_encode($clear_message) ?>);
+            <?php endif; ?>
         });
 
         document.querySelectorAll('.number-only-sales').forEach(function(input) {
@@ -930,6 +1207,123 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
                     collapseIcon.innerHTML = '&#9650;';
                     collapseText.textContent = 'Sembunyikan';
                 }
+            });
+        }
+
+        const btnClearTable = document.getElementById('btnClearTable');
+        const confirmClearModal = document.getElementById('confirmClearModalSales');
+        const btnCloseConfirmModal = document.getElementById('btnCloseConfirmModal');
+        const btnCancelClear = document.getElementById('btnCancelClear');
+        const btnConfirmClear = document.getElementById('btnConfirmClear');
+        const accessCodeInput = document.getElementById('accessCodeInput');
+        const accessCodeError = document.getElementById('accessCodeError');
+        const hiddenAccessCode = document.getElementById('hiddenAccessCode');
+        const warningBannerSales = document.getElementById('warningBannerSales');
+        const warningBannerText = document.getElementById('warningBannerText');
+        const btnCloseWarningBanner = document.getElementById('btnCloseWarningBanner');
+
+        function openConfirmModal() {
+            if (!confirmClearModal) return;
+            if (accessCodeInput) {
+                accessCodeInput.value = '';
+            }
+            if (accessCodeError) {
+                accessCodeError.classList.remove('show');
+            }
+            confirmClearModal.classList.add('active');
+            setTimeout(() => {
+                if (accessCodeInput) accessCodeInput.focus();
+            }, 50);
+        }
+
+        function closeConfirmModal() {
+            if (confirmClearModal) {
+                confirmClearModal.classList.remove('active');
+            }
+        }
+
+        function showToastMessage(message) {
+            const toast = document.getElementById('toastCopy');
+            if (toast) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        function showWarningBanner(message) {
+            if (warningBannerText) {
+                warningBannerText.textContent = message;
+            }
+            if (warningBannerSales) {
+                warningBannerSales.classList.add('show');
+            }
+        }
+
+        if (btnClearTable) {
+            btnClearTable.addEventListener('click', openConfirmModal);
+        }
+
+        if (btnCloseConfirmModal) {
+            btnCloseConfirmModal.addEventListener('click', closeConfirmModal);
+        }
+
+        if (btnCancelClear) {
+            btnCancelClear.addEventListener('click', closeConfirmModal);
+        }
+
+        if (confirmClearModal) {
+            confirmClearModal.addEventListener('click', function(e) {
+                if (e.target === confirmClearModal) {
+                    closeConfirmModal();
+                }
+            });
+        }
+
+        if (accessCodeInput) {
+            accessCodeInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (btnConfirmClear) btnConfirmClear.click();
+                }
+            });
+        }
+
+        if (btnConfirmClear) {
+            btnConfirmClear.addEventListener('click', function() {
+                const enteredCode = accessCodeInput ? accessCodeInput.value.trim().toUpperCase() : '';
+                // Validasi kode akses sesuai kode toko yang login
+                if (enteredCode !== ACTIVE_STORE_CODE) {
+                    if (accessCodeError) {
+                        accessCodeError.classList.add('show');
+                    }
+                    const errMsg = 'Peringatan: Kode akses salah! Penghapusan isi tabel dibatalkan.';
+                    showWarningBanner(errMsg);
+                    showToastMessage(errMsg);
+                    if (accessCodeInput) accessCodeInput.focus();
+                    return;
+                }
+
+                if (accessCodeError) {
+                    accessCodeError.classList.remove('show');
+                }
+                if (hiddenAccessCode) {
+                    hiddenAccessCode.value = enteredCode;
+                }
+
+                closeConfirmModal();
+                setLoadingSales(true, 'Menghapus isi tabel...');
+                if (formClearSales) {
+                    formClearSales.submit();
+                }
+            });
+        }
+
+        if (btnCloseWarningBanner && warningBannerSales) {
+            btnCloseWarningBanner.addEventListener('click', function() {
+                warningBannerSales.classList.remove('show');
             });
         }
 
@@ -969,11 +1363,11 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             const colIndex = td.cellIndex;
             const tr = td.parentElement;
             const tgl = tr.querySelector('.tgl-col').textContent.trim();
-            
+
             if (modalDateSales) modalDateSales.textContent = 'TANGGAL ' + tgl;
             if (modalColNameSales) modalColNameSales.textContent = columnHeadersSales[colIndex] || 'INFORMASI';
             if (modalValueDisplaySales) modalValueDisplaySales.textContent = getCellValueSales(td);
-            
+
             if (modalSales) modalSales.classList.add('active');
         }
 
@@ -1000,11 +1394,11 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 
         function navigateColumnSales(direction) {
             if (!currentCellSales) return;
-            
+
             const tr = currentCellSales.parentElement;
             const totalCols = columnHeadersSales.length;
             let newColIndex = currentCellSales.cellIndex + direction;
-            
+
             while (newColIndex >= 0 && newColIndex < totalCols) {
                 const candidateTd = tr.cells[newColIndex];
                 if (candidateTd.classList.contains('clickable-cell')) {
@@ -1029,14 +1423,33 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
             });
         }
 
-        function showToastCopy() {
-            const toast = document.getElementById('toastCopy');
-            if (toast) {
-                toast.classList.add('show');
-                setTimeout(() => {
-                    toast.classList.remove('show');
+        function openCopyModalPopup(titleText, textContent) {
+            const titleEl = document.getElementById('modalTitle');
+            const textareaEl = document.getElementById('modalTextarea');
+            const modalCopy = document.getElementById('modalCopy');
+            if (titleEl) titleEl.innerText = titleText;
+            if (textareaEl) textareaEl.value = textContent;
+            if (modalCopy) {
+                modalCopy.classList.add('active');
+                if (modalCopyTimer) {
+                    clearTimeout(modalCopyTimer);
+                }
+                modalCopyTimer = setTimeout(() => {
+                    modalCopy.classList.remove('active');
                 }, 2000);
             }
+        }
+
+        const modalCopyEl = document.getElementById('modalCopy');
+        if (modalCopyEl) {
+            modalCopyEl.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    if (modalCopyTimer) {
+                        clearTimeout(modalCopyTimer);
+                    }
+                    this.classList.remove('active');
+                }
+            });
         }
 
         function formatGrowthVal(valStr) {
@@ -1057,6 +1470,8 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 
             const bulan = table.getAttribute('data-bulan') || '';
             const tahun = table.getAttribute('data-tahun') || '';
+            const kodeToko = table.getAttribute('data-kode-toko') || ACTIVE_STORE_CODE;
+            const namaToko = table.getAttribute('data-nama-toko') || ACTIVE_STORE_NAME;
 
             const targetSpd = document.getElementById('target_spd_input') ? document.getElementById('target_spd_input').value.trim() : '0';
             const targetSales = document.getElementById('target_akm_sales_input') ? document.getElementById('target_akm_sales_input').value.trim() : '0';
@@ -1098,12 +1513,12 @@ $num_days = (int) date('t', mktime(0, 0, 0, $selected_bulan, 1, $selected_tahun)
 
             if (!targetRowData) return;
 
-            const textOutput = `Laporan sales 
+            const textOutput = `Laporan Sales
 BULAN : ${bulan} ${tahun}
-TOKO. :  F8YF/GRAND MUTIARA
+TOKO. :  ${kodeToko}/${namaToko}
 
 Tgl_sales_struk_apc
-  
+
 ${listRows.join('\n')}
 
 Spd : ${targetRowData.spd}
@@ -1120,18 +1535,20 @@ Growth : Spd : ${formatGrowthVal(targetRowData.growthSpd)}
 Achv Target Spd : ${targetRowData.achSpd}
 Achv Target sales : ${targetRowData.achAkmSales}`;
 
+            const popupTitle = `Laporan Tanggal ${targetTgl} ${bulan} ${tahun} ( Berhasil Disalin! )`;
+
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textOutput).then(() => {
-                    showToastCopy();
+                    openCopyModalPopup(popupTitle, textOutput);
                 }).catch(err => {
-                    fallbackCopyText(textOutput);
+                    fallbackCopyText(textOutput, popupTitle);
                 });
             } else {
-                fallbackCopyText(textOutput);
+                fallbackCopyText(textOutput, popupTitle);
             }
         }
 
-        function fallbackCopyText(text) {
+        function fallbackCopyText(text, popupTitle) {
             const textArea = document.createElement("textarea");
             textArea.value = text;
             textArea.style.top = "0";
@@ -1142,11 +1559,11 @@ Achv Target sales : ${targetRowData.achAkmSales}`;
             textArea.select();
             try {
                 document.execCommand('copy');
-                showToastCopy();
             } catch (err) {
                 console.error('Fallback copy failed', err);
             }
             document.body.removeChild(textArea);
+            openCopyModalPopup(popupTitle, text);
         }
     </script>
 

@@ -1,42 +1,26 @@
 <?php
 /**
- * POS Kasir Sederhana - Mobile Optimized (Fixed Receipt Items Display)
+ * POS Kasir Sederhana - Mobile Optimized (Multi-Toko via auth_toko.php)
  */
 
-session_start();
+require_once __DIR__ . '/auth_toko.php';
+requireStoreLogin('POS Kasir Manualan');
+
+$currentKodeToko = $_SESSION['kode_toko'];
+$currentNamaToko = $_SESSION['nama_toko'];
 
 const JSON_FILE = __DIR__ . '/data_produk.json';
-
-// Konfigurasi Database MySQL
-$host   = 'db.fr-roub1.bengt.wasmernet.com';
-$port   = '20184';
-$dbname = 'stock_opname';
-$dbuser = 'user_a2e7c23a';
-$dbpass = 'pw_XVc32h58LGUKszLr1XCGg8R8FVDzTAcy';
-
-function getDbConnection() {
-    global $host, $port, $dbname, $dbuser, $dbpass;
-    try {
-        $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]);
-        return $pdo;
-    } catch (PDOException $e) {
-        return null;
-    }
-}
 
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 function rp($n): string { return number_format((float)$n, 0, ',', '.'); }
 
-// Handle Login Akun (4 Pilihan)
+// Handle Login Akun Shift Kasir (4 Pilihan)
 if (isset($_POST['action']) && $_POST['action'] === 'login') {
     $_SESSION['cashier_account'] = trim($_POST['account_name'] ?? 'Induk Shift 1');
     header('Location: ?');
     exit;
 }
-if (isset($_GET['logout'])) {
+if (isset($_GET['switch_shift'])) {
     unset($_SESSION['cashier_account']);
     $_SESSION['cart'] = [];
     unset($_SESSION['receipt_data']);
@@ -62,34 +46,34 @@ if ($isAjax && $action) {
         $pdo = getDbConnection();
         if ($pdo && !empty($_SESSION['cart'])) {
             $currentAccount = $_SESSION['cashier_account'] ?? 'Induk Shift 1';
-            
+
             // Simpan data keranjang ke session struk sebelum dikosongkan
             $_SESSION['receipt_data'] = $_SESSION['cart'];
-            
+
             foreach ($_SESSION['cart'] as $item) {
                 $plu = $item['plu'];
                 $deskripsi = $item['deskripsi'];
                 $qtyBaru = $item['qty'];
                 $totalHargaBaru = $item['price'] * $item['qty'];
 
-                $stmt = $pdo->prepare("SELECT id, qty, total_harga FROM transaksi_kasir WHERE akun_kasir = ? AND plu = ?");
-                $stmt->execute([$currentAccount, $plu]);
+                $stmt = $pdo->prepare("SELECT id, qty, total_harga FROM transaksi_kasir WHERE kode_toko = ? AND akun_kasir = ? AND plu = ?");
+                $stmt->execute([$currentKodeToko, $currentAccount, $plu]);
                 $existing = $stmt->fetch();
 
                 if ($existing) {
                     $newQty = $existing['qty'] + $qtyBaru;
                     $newTotal = $existing['total_harga'] + $totalHargaBaru;
-                    
+
                     $updateStmt = $pdo->prepare("UPDATE transaksi_kasir SET qty = ?, total_harga = ? WHERE id = ?");
                     $updateStmt->execute([$newQty, $newTotal, $existing['id']]);
                 } else {
-                    $insertStmt = $pdo->prepare("INSERT INTO transaksi_kasir (akun_kasir, plu, deskripsi, qty, total_harga) VALUES (?, ?, ?, ?, ?)");
-                    $insertStmt->execute([$currentAccount, $plu, $deskripsi, $qtyBaru, $totalHargaBaru]);
+                    $insertStmt = $pdo->prepare("INSERT INTO transaksi_kasir (kode_toko, akun_kasir, plu, deskripsi, qty, total_harga) VALUES (?, ?, ?, ?, ?, ?)");
+                    $insertStmt->execute([$currentKodeToko, $currentAccount, $plu, $deskripsi, $qtyBaru, $totalHargaBaru]);
                 }
             }
             $_SESSION['cart'] = [];
         }
-        
+
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
@@ -97,8 +81,8 @@ if ($isAjax && $action) {
         $pdo = getDbConnection();
         if ($pdo) {
             $currentAccount = $_SESSION['cashier_account'] ?? 'Induk Shift 1';
-            $stmt = $pdo->prepare("DELETE FROM transaksi_kasir WHERE akun_kasir = ?");
-            $stmt->execute([$currentAccount]);
+            $stmt = $pdo->prepare("DELETE FROM transaksi_kasir WHERE kode_toko = ? AND akun_kasir = ?");
+            $stmt->execute([$currentKodeToko, $currentAccount]);
         }
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
@@ -108,7 +92,6 @@ if ($isAjax && $action) {
         $foundProduct = null;
         if (is_array($allData)) {
             foreach ($allData as $row) {
-                // Cek pencocokan dari PLU atau Barcode
                 if (($row['plu'] ?? '') === $pluTarget || ($row['barcode'] ?? '') === $pluTarget) {
                     $foundProduct = $row;
                     break;
@@ -147,14 +130,14 @@ if ($isAjax && $action) {
             }
         }
     }
-    
+
     $totalCartItems = 0;
     $grandTotal = 0;
     foreach ($_SESSION['cart'] as $item) {
         $totalCartItems += $item['qty'];
         $grandTotal += ($item['price'] * $item['qty']);
     }
-    
+
     header('Content-Type: application/json');
     echo json_encode([
         'status' => 'success',
@@ -167,7 +150,7 @@ if ($isAjax && $action) {
     exit;
 }
 
-// Endpoint Ambil Daftar Item Tersimpan di DB untuk Akun Terkait
+// Endpoint Ambil Daftar Item Tersimpan di DB untuk Toko & Akun Terkait
 if (isset($_GET['api_get_saved'])) {
     $pdo = getDbConnection();
     $currentAccount = $_SESSION['cashier_account'] ?? 'Induk Shift 1';
@@ -175,8 +158,8 @@ if (isset($_GET['api_get_saved'])) {
     $totalSemua = 0;
 
     if ($pdo) {
-        $stmt = $pdo->prepare("SELECT plu, deskripsi, qty, total_harga FROM transaksi_kasir WHERE akun_kasir = ? ORDER BY id DESC");
-        $stmt->execute([$currentAccount]);
+        $stmt = $pdo->prepare("SELECT plu, deskripsi, qty, total_harga FROM transaksi_kasir WHERE kode_toko = ? AND akun_kasir = ? ORDER BY id DESC");
+        $stmt->execute([$currentKodeToko, $currentAccount]);
         $savedItems = $stmt->fetchAll();
         foreach ($savedItems as $si) {
             $totalSemua += $si['total_harga'];
@@ -187,7 +170,9 @@ if (isset($_GET['api_get_saved'])) {
     echo json_encode([
         'items' => $savedItems,
         'grand_total_saved' => rp($totalSemua),
-        'account' => $currentAccount
+        'account' => $currentAccount,
+        'kode_toko' => $currentKodeToko,
+        'nama_toko' => $currentNamaToko
     ]);
     exit;
 }
@@ -197,7 +182,7 @@ if (isset($_GET['api_search'])) {
     $q = trim($_GET['q'] ?? '');
     $page = max(1, (int)($_GET['page'] ?? 1));
     $limit = 15;
-    
+
     $filtered = [];
     if (is_file(JSON_FILE)) {
         $data = json_decode(file_get_contents(JSON_FILE), true);
@@ -258,7 +243,6 @@ $isSuccessPage = isset($_GET['success']) && $_GET['success'] == '1';
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
-<!-- Library HTML5 QR Code Scanner -->
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
 :root {
@@ -302,22 +286,17 @@ $isSuccessPage = isset($_GET['success']) && $_GET['success'] == '1';
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { 
+body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg-color); 
-    color: var(--text-main); 
-    font-size: 13px; 
+    background: var(--bg-color);
+    color: var(--text-main);
+    font-size: 13px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 8px;
     -webkit-font-smoothing: antialiased;
-}
-
-body.leaving {
-    opacity: 0;
-    transform: translateY(-8px);
 }
 
 @keyframes rise {
@@ -329,24 +308,24 @@ header, .pos-container, footer {
     animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-/* Halaman Login / Pilih Akun */
+/* Halaman Pilih Akun Shift */
 .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 80vh; width: 100%; }
 .login-card { background: var(--card-bg); padding: 28px 20px 24px; border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow); width: 100%; max-width: 380px; text-align: center; }
-.login-card h2 { font-family: 'Source Serif 4', Georgia, serif; margin-top: 0; margin-bottom: 16px; color: var(--text-main); font-size: 20px; font-weight: 500; }
+.login-card h2 { font-family: 'Source Serif 4', Georgia, serif; margin-top: 0; margin-bottom: 6px; color: var(--text-main); font-size: 20px; font-weight: 500; }
+.login-store-info { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
 
-/* Grid Tombol Menu Akun */
 .account-menu-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
 .account-btn { width: 100%; padding: 13px 16px; background: var(--item-bg); color: var(--text-main); border: 1px solid var(--border-strong); border-radius: 12px; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease; box-shadow: var(--shadow); }
 .account-btn:hover { background: var(--item-hover); border-color: var(--accent); color: var(--accent); }
 .account-btn svg { color: var(--text-sub); transition: transform 0.2s ease; }
 .account-btn:hover svg { color: var(--accent); transform: translateX(3px); }
 
-/* Layout POS Utama (Dioptimalkan Agar Pas di Layar HP) */
+/* Layout POS Utama */
 .pos-container { display: flex; flex-direction: column; height: calc(100vh - 16px); max-height: 720px; width: 100%; max-width: 440px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
 
 /* Header */
 .pos-header { background: var(--card-bg); color: var(--text-main); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; border-bottom: 1px solid var(--border); }
-.pos-header h3 { font-family: 'Source Serif 4', Georgia, serif; margin: 0; font-size: 16px; font-weight: 500; }
+.pos-header h3 { font-family: 'Source Serif 4', Georgia, serif; margin: 0; font-size: 15px; font-weight: 600; }
 .logout-btn { color: var(--text-sub); background: var(--item-bg); border: 1px solid var(--border); padding: 6px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
 .logout-btn:hover { background: var(--item-hover); color: var(--accent); border-color: var(--border-strong); }
 
@@ -374,22 +353,21 @@ header, .pos-container, footer {
 /* Ringkasan & Pembayaran */
 .cart-footer { padding: 12px 14px; background: var(--card-bg); border-top: 1px solid var(--border); flex-shrink: 0; }
 
-/* Kotak Input PLU/Barcode Langsung di Footer */
 .direct-scan-wrap { margin-bottom: 10px; }
 .direct-scan-input { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--accent); background: var(--item-bg); color: var(--text-main); border-radius: 10px; font-family: inherit; outline: none; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
 .direct-scan-input::placeholder { color: var(--text-sub); font-size: 13px; }
 
-/* Notifikasi item tidak ditemukan */
 .scan-notif { display: none; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--danger); background: var(--danger-bg); color: var(--danger); border-radius: 8px; font-size: 12px; font-weight: 500; text-align: center; overflow-wrap: anywhere; }
 .scan-notif.show { display: block; }
 
 .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: var(--text-sub); }
 .summary-row.total { font-size: 15px; font-weight: 600; color: var(--text-main); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
-.btn-checkout { width: 100%; background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; margin-top: 8px; text-align: center; text-decoration: none; display: block; transition: background 0.2s ease, transform 0.15s ease; box-shadow: var(--shadow); }
+.btn-checkout { width: 100%; background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; margin-top: 8px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease; box-shadow: var(--shadow); }
 .btn-checkout:hover { background: var(--accent-hover); }
 .btn-checkout:active { transform: scale(0.99); }
+.btn-checkout:disabled, .btn-checkout.is-loading { opacity: 0.7; pointer-events: none; cursor: wait; }
 
-/* Pop-up Melayang Pencarian (Scroll Load) */
+/* Pop-up Melayang Pencarian */
 .popup-overlay { position: fixed; inset: 0; background: rgba(41, 38, 27, 0.45); display: flex; flex-direction: column; justify-content: flex-end; z-index: 200; display: none; padding: 0; }
 @media(min-width: 768px) { .popup-overlay { align-items: center; justify-content: center; padding: 20px; } }
 .popup-content { background: var(--card-bg); width: 100%; max-width: 440px; height: 80vh; border-top-left-radius: 16px; border-top-right-radius: 16px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
@@ -407,9 +385,10 @@ header, .pos-container, footer {
 .prod-title { font-weight: 500; font-size: 12px; color: var(--text-main); margin: 2px 0; }
 .prod-meta { font-size: 10px; color: var(--text-sub); font-family: monospace; font-weight: 600; }
 .prod-price { font-weight: 600; color: var(--success); margin-top: 3px; font-size: 12px; }
-.btn-add-item { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 11px; font-weight: 500; font-family: inherit; transition: background 0.2s; }
+.btn-add-item { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 11px; font-weight: 500; font-family: inherit; display: inline-flex; align-items: center; gap: 4px; transition: background 0.2s, opacity 0.2s; }
 .btn-add-item:hover { background: var(--accent-hover); }
-.loading-more { text-align: center; padding: 10px; color: var(--text-sub); font-size: 11px; }
+.btn-add-item:disabled { opacity: 0.7; cursor: wait; }
+.loading-more { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 10px; color: var(--text-sub); font-size: 11px; }
 
 /* Halaman Checkout & Success */
 .checkout-page { padding: 16px; background: var(--card-bg); flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
@@ -428,18 +407,94 @@ header, .pos-container, footer {
 .receipt-box { background: var(--item-bg); border: 1px dashed var(--border-strong); color: var(--text-main); padding: 12px; text-align: left; font-family: monospace; font-size: 11px; margin: 10px 0; max-height: 180px; overflow-y: auto; border-radius: 8px; }
 .empty-cart { text-align: center; color: var(--text-sub); padding: 30px 10px; font-size: 12px; }
 
+/* Indikator Loading Global Saat Klik Tombol */
+.pos-loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(41, 38, 27, 0.42);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.pos-loading-overlay.active { display: flex; }
+.pos-loading-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    font-size: 13px;
+    font-weight: 500;
+}
+.pos-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid var(--accent-soft);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: posSpin 0.75s linear infinite;
+    flex-shrink: 0;
+}
+.btn-inline-spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: posSpin 0.75s linear infinite;
+    display: inline-block;
+    flex-shrink: 0;
+}
+@keyframes posSpin {
+    to { transform: rotate(360deg); }
+}
+
 footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top: 10px; letter-spacing: 0.5px; width: 100%; flex-shrink: 0; }
 </style>
 </head>
 <body>
 
+<div class="pos-loading-overlay" id="posLoadingOverlay" role="status" aria-live="polite">
+  <div class="pos-loading-card">
+    <span class="pos-spinner" aria-hidden="true"></span>
+    <span id="posLoadingText">Memproses...</span>
+  </div>
+</div>
+
+<script>
+function showGlobalLoading(message = 'Memproses...') {
+    const overlay = document.getElementById('posLoadingOverlay');
+    const textEl = document.getElementById('posLoadingText');
+    if (textEl) textEl.innerText = message;
+    if (overlay) overlay.classList.add('active');
+}
+
+function hideGlobalLoading() {
+    const overlay = document.getElementById('posLoadingOverlay');
+    if (overlay) overlay.classList.remove('active');
+}
+
+window.addEventListener('pageshow', function() {
+    hideGlobalLoading();
+});
+</script>
+
 <?php if (!isset($_SESSION['cashier_account'])): ?>
-<!-- TOMBOL MENU PILIHAN AKUN KASIR (Ganti dari Dropdown) -->
+<!-- TOMBOL MENU PILIHAN AKUN KASIR -->
 <div class="login-wrap">
   <div class="login-card">
     <h2>Pilih Akun Kasir</h2>
+    <div class="login-store-info"><?= e($currentKodeToko) ?> / <?= e($currentNamaToko) ?></div>
     <div class="account-menu-grid">
-      <form method="post" style="margin:0;">
+      <form method="post" style="margin:0;" onsubmit="showGlobalLoading('Membuka shift...')">
         <input type="hidden" name="action" value="login">
         <input type="hidden" name="account_name" value="Induk Shift 1">
         <button type="submit" class="account-btn">
@@ -448,7 +503,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top
         </button>
       </form>
 
-      <form method="post" style="margin:0;">
+      <form method="post" style="margin:0;" onsubmit="showGlobalLoading('Membuka shift...')">
         <input type="hidden" name="action" value="login">
         <input type="hidden" name="account_name" value="Anak Shift 1">
         <button type="submit" class="account-btn">
@@ -457,7 +512,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top
         </button>
       </form>
 
-      <form method="post" style="margin:0;">
+      <form method="post" style="margin:0;" onsubmit="showGlobalLoading('Membuka shift...')">
         <input type="hidden" name="action" value="login">
         <input type="hidden" name="account_name" value="Induk Shift 2">
         <button type="submit" class="account-btn">
@@ -466,7 +521,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top
         </button>
       </form>
 
-      <form method="post" style="margin:0;">
+      <form method="post" style="margin:0;" onsubmit="showGlobalLoading('Membuka shift...')">
         <input type="hidden" name="action" value="login">
         <input type="hidden" name="account_name" value="Anak Shift 2">
         <button type="submit" class="account-btn">
@@ -485,19 +540,19 @@ footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top
   <div class="pos-header">
     <div>
       <h3>Pembayaran Tunai</h3>
-      <span style="font-size: 10px; color: var(--text-sub);">Kasir: <?= e($_SESSION['cashier_account']) ?></span>
+      <span style="font-size: 10px; color: var(--text-sub);"><?= e($currentKodeToko) ?>/<?= e($currentNamaToko) ?> • Kasir: <?= e($_SESSION['cashier_account']) ?></span>
     </div>
-    <a href="?" class="logout-btn" title="Kembali ke Kasir">
+    <a href="?" class="logout-btn" title="Kembali ke Kasir" onclick="showGlobalLoading('Kembali ke kasir...')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </a>
   </div>
 
   <div class="checkout-page">
     <div class="summary-row" style="font-size:13px;"><span>Total Belanja:</span><b style="font-size:15px; color:var(--accent);">Rp <?= rp($grandTotal) ?></b></div>
-    
+
     <label style="font-size:12px; color:var(--text-sub); margin-top:6px; display:block;">Jumlah Uang Tunai (Rp):</label>
     <input type="number" id="cashInput" class="cash-input" placeholder="0" autofocus oninput="calculateChange()">
-    
+
     <div class="quick-cash">
       <button type="button" onclick="setQuickCash('pas')">Uang Pas</button>
       <button type="button" onclick="setQuickCash(10000)">10.000</button>
@@ -513,8 +568,8 @@ footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top
     </div>
 
     <div style="margin-top:auto;">
-      <button type="button" id="btn-finish-pay" class="btn-checkout" disabled onclick="completeTransaction()">Proses & Selesai Transaksi</button>
-      <a href="?" style="text-align:center; display:block; color:var(--text-sub); text-decoration:none; padding:8px; margin-top:4px; font-size:12px;">Batal atau Kembali</a>
+      <button type="button" id="btn-finish-pay" class="btn-checkout" disabled onclick="completeTransaction()">Proses &amp; Selesai Transaksi</button>
+      <a href="?" style="text-align:center; display:block; color:var(--text-sub); text-decoration:none; padding:8px; margin-top:4px; font-size:12px;" onclick="showGlobalLoading('Kembali ke kasir...')">Batal atau Kembali</a>
     </div>
   </div>
 </div>
@@ -522,6 +577,7 @@ footer { text-align: center; font-size: 11px; color: var(--text-sub); margin-top
 
 <script>
 let currentGrandTotal = <?= $grandTotal ?>;
+let isProcessingPayment = false;
 
 function setQuickCash(val) {
     let cashInput = document.getElementById('cashInput');
@@ -554,14 +610,36 @@ function calculateChange() {
 }
 
 function completeTransaction() {
+    if (isProcessingPayment) return;
+    isProcessingPayment = true;
+
     let cash = parseFloat(document.getElementById('cashInput').value) || 0;
     let change = cash - currentGrandTotal;
+    let btnPay = document.getElementById('btn-finish-pay');
+    if (btnPay) {
+        btnPay.disabled = true;
+        btnPay.classList.add('is-loading');
+        btnPay.innerHTML = '<span class="btn-inline-spinner"></span><span>Menyimpan transaksi...</span>';
+    }
+    showGlobalLoading('Menyimpan transaksi...');
 
     fetch('?cart_action=save_transaction&ajax=1', { method: 'GET' })
         .then(res => res.json())
         .then(resData => {
             if(resData.status === 'success') {
                 window.location.href = `?success=1&cash=${cash}&change=${change}`;
+            } else {
+                isProcessingPayment = false;
+                hideGlobalLoading();
+            }
+        })
+        .catch(() => {
+            isProcessingPayment = false;
+            hideGlobalLoading();
+            if (btnPay) {
+                btnPay.disabled = false;
+                btnPay.classList.remove('is-loading');
+                btnPay.innerText = 'Proses & Selesai Transaksi';
             }
         });
 }
@@ -571,7 +649,7 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
 
 <?php elseif ($isSuccessPage): ?>
 <!-- HALAMAN STRUK TRANSAKSI SELESAI -->
-<?php 
+<?php
     $cashPaid = $_GET['cash'] ?? 0;
     $changeBack = $_GET['change'] ?? 0;
     $receiptItems = $_SESSION['receipt_data'] ?? [];
@@ -587,7 +665,7 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
   <div class="checkout-page" style="text-align:center; justify-content:center;">
     <h3 style="color:var(--success); margin-top:0; font-family:'Source Serif 4', Georgia, serif; font-size:16px;">Transaksi Berhasil!</h3>
     <div class="receipt-box" style="text-align:left; font-size:11px; max-height:220px;">
-      <b>POS Kasir Manualan</b><br>
+      <b><?= e($currentKodeToko) ?>/<?= e($currentNamaToko) ?></b><br>
       Kasir: <?= e($_SESSION['cashier_account']) ?><br>
       Tgl: <?= date('d/m/Y H:i') ?><br>
       --------------------------------<br>
@@ -605,7 +683,7 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
       KEMBALI  : Rp <?= rp($changeBack) ?><br>
       <div style="text-align:center; margin-top:6px;">Terima Kasih!</div>
     </div>
-    <a href="?" class="btn-checkout" style="background:var(--accent); margin-top:14px;">Transaksi Baru</a>
+    <a href="?" class="btn-checkout" style="background:var(--accent); margin-top:14px;" onclick="showGlobalLoading('Membuka kasir baru...')">Transaksi Baru</a>
   </div>
 </div>
 <footer></footer>
@@ -615,15 +693,15 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
 <div class="pos-container">
   <div class="pos-header">
     <div>
-      <h3>POS Kasir Manualan</h3>
+      <h3><?= e($currentKodeToko) ?> / <?= e($currentNamaToko) ?></h3>
       <span style="font-size: 10px; color: var(--text-sub);">Akun : <?= e($_SESSION['cashier_account']) ?></span>
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" class="icon-btn" onclick="openSavedModal()" title="Daftar Tersimpan di Akun Ini">
+      <button type="button" class="icon-btn" onclick="openSavedModal()" title="Daftar Tersimpan di Toko &amp; Akun Ini">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
         <span>Tersimpan</span>
       </button>
-      <a href="?logout=1" class="logout-btn" title="Logout / Ganti Akun">
+      <a href="?switch_shift=1" class="logout-btn" title="Ganti Akun Shift" onclick="showGlobalLoading('Mengganti shift...')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       </a>
     </div>
@@ -648,7 +726,7 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
       <?php if (empty($_SESSION['cart'])): ?>
         <div class="empty-cart">Keranjang kosong. Ketik PLU atau Barcode atau klik <b>"Cari"</b>.</div>
       <?php else: ?>
-        <?php foreach ($_SESSION['cart'] as $item): 
+        <?php foreach ($_SESSION['cart'] as $item):
           $subTotalItem = $item['price'] * $item['qty'];
         ?>
           <div class="cart-item" id="cart-row-<?= e($item['plu']) ?>">
@@ -671,14 +749,13 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
     </div>
 
     <div class="cart-footer">
-      <!-- KOTAK INPUT PLU / BARCODE LANGSUNG DI ATAS TOTAL BAYAR -->
       <div class="direct-scan-wrap">
         <input type="text" id="directPluInput" class="direct-scan-input" placeholder="Scan atau Ketik PLU atau Barcode di sini..." autocomplete="off" onkeydown="handleDirectInput(event)" oninput="hideNotif()" autofocus>
         <div id="scanNotif" class="scan-notif" role="alert"></div>
       </div>
 
       <div class="summary-row total"><span>Total Bayar</span><span id="summary-grandtotal" style="color:var(--accent);">Rp <?= rp($grandTotal) ?></span></div>
-      <a href="?checkout=1" id="btn-checkout" class="btn-checkout" <?= empty($_SESSION['cart']) ? 'style="opacity:0.5; pointer-events:none;"' : '' ?>>Bayar Sekarang</a>
+      <a href="?checkout=1" id="btn-checkout" class="btn-checkout" onclick="showGlobalLoading('Membuka pembayaran...')" <?= empty($_SESSION['cart']) ? 'style="opacity:0.5; pointer-events:none;"' : '' ?>>Bayar Sekarang</a>
     </div>
   </div>
 </div>
@@ -712,12 +789,13 @@ function formatRupiah(num) { return new Intl.NumberFormat('id-ID').format(num); 
       <h3>Item Tersimpan</h3>
       <button type="button" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-main);" onclick="closeSavedModal()">&times;</button>
     </div>
+    <div style="font-size:11px; color:var(--text-sub); margin-bottom:2px;">Toko : <b id="saved-store-name">-</b></div>
     <div style="font-size:11px; color:var(--text-sub); margin-bottom:6px;">Akun : <b id="saved-account-name">-</b></div>
     <div class="receipt-box" id="saved-items-content" style="max-height:200px;">
-      Memuat data...
+      <span class="loading-more"><span class="pos-spinner" style="width:14px;height:14px;border-width:2px;"></span><span>Memuat data...</span></span>
     </div>
     <div style="display:flex; gap:6px; margin-top:10px;">
-      <button type="button" class="btn-checkout" style="background:var(--danger); margin-top:0; font-size:12px; padding:9px;" onclick="clearSavedHistory()">Hapus Item</button>
+      <button type="button" id="btn-clear-saved-history" class="btn-checkout" style="background:var(--danger); margin-top:0; font-size:12px; padding:9px;" onclick="clearSavedHistory()">Hapus Item</button>
       <button type="button" class="btn-checkout" style="background:var(--accent); margin-top:0; font-size:12px; padding:9px;" onclick="closeSavedModal()">Tutup</button>
     </div>
   </div>
@@ -731,7 +809,6 @@ let currentQuery = '';
 let html5QrCode = null;
 let isScannerRunning = false;
 
-// Handle Input Langsung (Scan / Ketik PLU atau Barcode)
 function handleDirectInput(event) {
     if (event.key === 'Enter') {
         event.preventDefault();
@@ -739,7 +816,7 @@ function handleDirectInput(event) {
         let code = inputElem.value.trim();
         if (code !== '') {
             updateCart('add', code);
-            inputElem.value = ''; // Reset input langsung untuk scan berikutnya
+            inputElem.value = '';
         }
     }
 }
@@ -785,7 +862,7 @@ function handleSearchKeydown(event) {
 function performSearch() {
     let inputElem = document.getElementById('searchInput');
     currentQuery = inputElem.value.trim();
-    inputElem.value = ''; 
+    inputElem.value = '';
     currentPage = 1;
     hasMoreItems = true;
     document.getElementById('popupProductList').innerHTML = '';
@@ -805,10 +882,10 @@ function handlePopupScroll() {
 function loadMoreProducts() {
     isLoading = true;
     let container = document.getElementById('popupProductList');
-    
+
     let loadingIndicator = document.createElement('div');
     loadingIndicator.className = 'loading-more';
-    loadingIndicator.innerText = 'Memuat produk...';
+    loadingIndicator.innerHTML = '<span class="pos-spinner" style="width:14px;height:14px;border-width:2px;"></span><span>Memuat produk...</span>';
     container.appendChild(loadingIndicator);
 
     fetch(`?api_search=1&q=${encodeURIComponent(currentQuery)}&page=${currentPage}`)
@@ -818,7 +895,7 @@ function loadMoreProducts() {
                 container.removeChild(loadingIndicator);
             }
             hasMoreItems = data.has_more;
-            
+
             if (data.items.length === 0 && currentPage === 1) {
                 container.innerHTML = '<div class="empty-cart">Produk tidak ditemukan.</div>';
                 isLoading = false;
@@ -837,23 +914,48 @@ function loadMoreProducts() {
                         ${item.harga_norm ? `<span style="text-decoration: line-through; font-size: 10px; color: var(--text-sub); margin-left: 4px;">Rp ${item.harga_norm}</span>` : ''}
                       </div>
                     </div>
-                    <button type="button" class="btn-add-item" onclick="addToCart('${escapeHtml(item.plu)}')">+ Tambah</button>
+                    <button type="button" class="btn-add-item" onclick="addToCart(this, '${escapeHtml(item.plu)}')">+ Tambah</button>
                 `;
                 container.appendChild(div);
             });
             isLoading = false;
+        })
+        .catch(() => {
+            if (loadingIndicator.parentNode) {
+                container.removeChild(loadingIndicator);
+            }
+            container.innerHTML = '<div class="empty-cart">Gagal memuat produk. Coba lagi.</div>';
+            isLoading = false;
         });
 }
 
-function addToCart(plu) {
-    updateCart('add', plu);
-    closeSearchPopup();
+function addToCart(btnElem, plu) {
+    if (btnElem) {
+        btnElem.disabled = true;
+        btnElem.innerHTML = '<span class="btn-inline-spinner"></span><span>...</span>';
+    }
+    updateCart('add', plu, () => {
+        closeSearchPopup();
+    }, () => {
+        if (btnElem) {
+            btnElem.disabled = false;
+            btnElem.innerText = '+ Tambah';
+        }
+    });
 }
 
-function updateCart(action, plu) {
+function updateCart(action, plu, onSuccess = null, onError = null) {
+    let labelMap = {
+        add: 'Menambahkan item...',
+        minus: 'Mengurangi jumlah...',
+        remove: 'Menghapus item...'
+    };
+    showGlobalLoading(labelMap[action] || 'Memperbarui keranjang...');
+
     fetch(`?cart_action=${action}&plu=${encodeURIComponent(plu)}&ajax=1`, { method: 'GET' })
         .then(res => res.json())
         .then(data => {
+            hideGlobalLoading();
             if (data.status === 'success') {
                 updateCartUI(data);
                 if (data.not_found) {
@@ -861,16 +963,28 @@ function updateCart(action, plu) {
                 } else {
                     hideNotif();
                 }
+                if (typeof onSuccess === 'function') onSuccess(data);
+            } else if (typeof onError === 'function') {
+                onError();
             }
+        })
+        .catch(() => {
+            hideGlobalLoading();
+            if (typeof onError === 'function') onError();
         });
 }
 
 function clearCart() {
     if(confirm('Kosongkan keranjang belanja?')) {
+        showGlobalLoading('Mengosongkan keranjang...');
         fetch('?cart_action=clear&ajax=1', { method: 'GET' })
             .then(res => res.json())
             .then(data => {
+                hideGlobalLoading();
                 updateCartUI(data);
+            })
+            .catch(() => {
+                hideGlobalLoading();
             });
     }
 }
@@ -914,24 +1028,24 @@ function updateCartUI(data) {
         }
         container.innerHTML = html;
     }
-    // Pertahankan fokus ke input scan
     let directInput = document.getElementById('directPluInput');
     if(directInput) directInput.focus();
 }
 
-/* MODAL RIWAYAT / DAFTAR ITEM TERSIMPAN DI AKUN */
+/* MODAL RIWAYAT / DAFTAR ITEM TERSIMPAN DI TOKO & AKUN */
 function openSavedModal() {
     document.getElementById('savedModal').style.display = 'flex';
-    document.getElementById('saved-items-content').innerHTML = 'Memuat data dari database...';
+    document.getElementById('saved-items-content').innerHTML = '<span class="loading-more"><span class="pos-spinner" style="width:14px;height:14px;border-width:2px;"></span><span>Memuat data dari database...</span></span>';
 
     fetch('?api_get_saved=1')
         .then(res => res.json())
         .then(data => {
+            document.getElementById('saved-store-name').innerText = `${data.kode_toko}/${data.nama_toko}`;
             document.getElementById('saved-account-name').innerText = data.account;
             let container = document.getElementById('saved-items-content');
-            
+
             if (data.items.length === 0) {
-                container.innerHTML = 'Belum ada item tersimpan untuk akun ini.';
+                container.innerHTML = 'Belum ada item tersimpan untuk toko & akun ini.';
                 return;
             }
 
@@ -944,6 +1058,9 @@ function openSavedModal() {
             });
             html += `<b>Total Keseluruhan : ${data.grand_total_saved}</b>`;
             container.innerHTML = html;
+        })
+        .catch(() => {
+            document.getElementById('saved-items-content').innerHTML = 'Gagal memuat data tersimpan.';
         });
 }
 
@@ -952,12 +1069,34 @@ function closeSavedModal() {
 }
 
 function clearSavedHistory() {
-    if(confirm('Hapus semua riwayat item tersimpan untuk akun ini?')) {
+    if(confirm('Hapus semua riwayat item tersimpan untuk toko dan akun ini?')) {
+        let btnClearSaved = document.getElementById('btn-clear-saved-history');
+        if (btnClearSaved) {
+            btnClearSaved.disabled = true;
+            btnClearSaved.classList.add('is-loading');
+            btnClearSaved.innerHTML = '<span class="btn-inline-spinner"></span><span>Menghapus...</span>';
+        }
+        showGlobalLoading('Menghapus riwayat tersimpan...');
+
         fetch('?cart_action=clear_saved_history&ajax=1')
             .then(res => res.json())
             .then(data => {
+                hideGlobalLoading();
+                if (btnClearSaved) {
+                    btnClearSaved.disabled = false;
+                    btnClearSaved.classList.remove('is-loading');
+                    btnClearSaved.innerText = 'Hapus Item';
+                }
                 if(data.status === 'success') {
-                    openSavedModal(); // Refresh modal
+                    openSavedModal();
+                }
+            })
+            .catch(() => {
+                hideGlobalLoading();
+                if (btnClearSaved) {
+                    btnClearSaved.disabled = false;
+                    btnClearSaved.classList.remove('is-loading');
+                    btnClearSaved.innerText = 'Hapus Item';
                 }
             });
     }
@@ -973,7 +1112,6 @@ function toggleScanner() {
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 250, height: 150 } },
             qrMessage => {
-                // Saat scan sukses dari kamera pop-up, masukkan ke keranjang langsung
                 updateCart('add', qrMessage);
                 closeSearchPopup();
             },

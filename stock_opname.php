@@ -1,18 +1,18 @@
 <?php
+require_once __DIR__ . '/auth_toko.php';
+requireStoreLogin('Stock Opname');
+
+$kode_toko = $_SESSION['kode_toko'];
+$nama_toko = $_SESSION['nama_toko'];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'upload_db') {
     header('Content-Type: application/json');
 
-    $host   = 'db.fr-roub1.bengt.wasmernet.com';
-    $port   = '20184';
-    $dbname = 'stock_opname';
-    $dbuser = 'user_a2e7c23a';
-    $dbpass = 'pw_XVc32h58LGUKszLr1XCGg8R8FVDzTAcy';
-
     try {
-        $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]);
+        $pdo = getDbConnection();
+        if (!$pdo) {
+            throw new Exception('Koneksi database gagal.');
+        }
 
         $items = isset($_POST['items']) ? json_decode($_POST['items'], true) : [];
         $account = isset($_POST['account']) ? $_POST['account'] : 'SSL';
@@ -22,16 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             exit;
         }
 
-        $sql = "INSERT INTO hasil_stock_opname 
-                (akun, nama_rak, noshelf, kirikanan, plumd, deskripsi, harga, qty_lpp, stok_fisik, selisih, total_harga_selisih) 
-                VALUES 
-                (:akun, :nama_rak, :noshelf, :kirikanan, :plumd, :deskripsi, :harga, :qty_lpp, :stok_fisik, :selisih, :total_harga_selisih)";
+        $sql = "INSERT INTO hasil_stock_opname
+                (kode_toko, akun, nama_rak, noshelf, kirikanan, plumd, deskripsi, harga, qty_lpp, stok_fisik, selisih, total_harga_selisih)
+                VALUES
+                (:kode_toko, :akun, :nama_rak, :noshelf, :kirikanan, :plumd, :deskripsi, :harga, :qty_lpp, :stok_fisik, :selisih, :total_harga_selisih)";
 
         $stmt = $pdo->prepare($sql);
         $pdo->beginTransaction();
 
         foreach ($items as $item) {
             $stmt->execute([
+                ':kode_toko'           => $kode_toko,
                 ':akun'                => $account,
                 ':nama_rak'            => isset($item['nama_rak']) ? $item['nama_rak'] : '',
                 ':noshelf'             => isset($item['noshelf']) ? $item['noshelf'] : '',
@@ -47,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => 'Data berhasil disimpan ke database MySQL!']);
+        echo json_encode(['success' => true, 'message' => "Data berhasil disimpan ke database MySQL untuk toko {$kode_toko}!"]);
 
     } catch (Exception $e) {
         if (isset($pdo) && $pdo->inTransaction()) {
@@ -61,19 +62,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_admin_database_data') {
     header('Content-Type: application/json');
 
-    $host   = 'db.fr-roub1.bengt.wasmernet.com';
-    $port   = '20184';
-    $dbname = 'stock_opname';
-    $dbuser = 'user_a2e7c23a';
-    $dbpass = 'pw_XVc32h58LGUKszLr1XCGg8R8FVDzTAcy';
-
     try {
-        $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]);
+        $pdo = getDbConnection();
+        if (!$pdo) {
+            throw new Exception('Koneksi database gagal.');
+        }
 
-        $stmt = $pdo->query("SELECT * FROM hasil_stock_opname WHERE selisih != 0 ORDER BY created_at DESC, id DESC");
+        $stmt = $pdo->prepare("SELECT * FROM hasil_stock_opname WHERE kode_toko = :kode_toko AND selisih != 0 ORDER BY created_at DESC, id DESC");
+        $stmt->execute([':kode_toko' => $kode_toko]);
         $rows = $stmt->fetchAll();
 
         echo json_encode(['success' => true, 'data' => $rows]);
@@ -87,17 +83,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_item_db') {
     header('Content-Type: application/json');
 
-    $host   = 'db.fr-roub1.bengt.wasmernet.com';
-    $port   = '20184';
-    $dbname = 'stock_opname';
-    $dbuser = 'user_a2e7c23a';
-    $dbpass = 'pw_XVc32h58LGUKszLr1XCGg8R8FVDzTAcy';
-
     try {
-        $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]);
+        $pdo = getDbConnection();
+        if (!$pdo) {
+            throw new Exception('Koneksi database gagal.');
+        }
 
         $plumd = isset($_POST['plumd']) ? trim($_POST['plumd']) : '';
 
@@ -106,18 +96,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             exit;
         }
 
-        $sql = "DELETE FROM hasil_stock_opname WHERE plumd = :plumd";
+        $sql = "DELETE FROM hasil_stock_opname WHERE kode_toko = :kode_toko AND plumd = :plumd";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            ':plumd' => $plumd
+            ':kode_toko' => $kode_toko,
+            ':plumd'     => $plumd
         ]);
 
         $deletedCount = $stmt->rowCount();
 
         echo json_encode([
-            'success' => true, 
-            'message' => "Berhasil menghapus seluruh data PLU ($plumd) sebanyak $deletedCount baris dari database."
+            'success' => true,
+            'message' => "Berhasil menghapus seluruh data PLU ($plumd) sebanyak $deletedCount baris dari database untuk toko {$kode_toko}."
+        ]);
+
+    } catch (Exception $e) {
+        echo json_encode(['success' => false, 'message' => 'Gagal menghapus data: ' . $e->getMessage()]);
+    }
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_all_db') {
+    header('Content-Type: application/json');
+
+    $kodeAkses = isset($_POST['kode_akses']) ? trim(strtoupper($_POST['kode_akses'])) : '';
+
+    if (!hash_equals($kode_toko, $kodeAkses)) {
+        echo json_encode(['success' => false, 'message' => 'Kode akses salah. Masukkan kode toko yang sedang login.']);
+        exit;
+    }
+
+    try {
+        $pdo = getDbConnection();
+        if (!$pdo) {
+            throw new Exception('Koneksi database gagal.');
+        }
+
+        $stmt = $pdo->prepare("DELETE FROM hasil_stock_opname WHERE kode_toko = :kode_toko");
+        $stmt->execute([':kode_toko' => $kode_toko]);
+        $deletedCount = $stmt->rowCount();
+
+        echo json_encode([
+            'success' => true,
+            'message' => "Berhasil menghapus seluruh data toko {$kode_toko} sebanyak $deletedCount baris dari database."
         ]);
 
     } catch (Exception $e) {
@@ -131,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>STOCK OPNAME</title>
+    <title>STOCK OPNAME - <?= htmlspecialchars($kode_toko . ' ' . $nama_toko) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -254,7 +276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         .content {
             height: 100%;
-            padding: 8px 8px;
+            padding: 4px;
             overflow-y: auto;
             overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
@@ -277,10 +299,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             display: flex;
             flex-direction: column;
             height: 100%;
-            padding: 16px;
+            padding: 5px;
             margin-bottom: 0;
             background: var(--card-bg);
-            border-radius: 16px;
+            border-radius: 10px;
             box-shadow: var(--shadow);
             border: 1px solid var(--border);
         }
@@ -343,7 +365,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         .laporan-header-actions {
             display: flex;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 6px;
             flex-shrink: 0;
         }
 
@@ -371,10 +393,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         .search-box-container {
-            margin-top: 12px;
+            margin-top: 6px;
             flex-shrink: 0;
             display: flex;
-            gap: 8px;
+            gap: 6px;
             align-items: center;
         }
 
@@ -424,8 +446,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 6px;
             flex-shrink: 0;
+        }
+
+        #sectionAdminDB .action-bar-hasil {
+            flex-wrap: nowrap;
+            gap: 5px;
+        }
+
+        #sectionAdminDB .action-bar-hasil button {
+            justify-content: center;
+            gap: 4px;
+            padding-left: 7px;
+            padding-right: 7px;
+            font-size: 11px;
+            white-space: nowrap;
         }
 
         .btn-copy-data, .btn-export-excel, .btn-upload-db, .btn-reset-data {
@@ -448,26 +484,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             background-color: var(--accent-hover);
         }
 
-        .btn-export-excel {
-            background-color: #2e7d32;
-        }
-        .btn-export-excel:hover {
-            background-color: #1b5e20;
-        }
+        .btn-export-excel { background-color: #2e7d32; }
+        .btn-export-excel:hover { background-color: #1b5e20; }
 
-        .btn-upload-db {
-            background-color: #2e7d32;
-        }
-        .btn-upload-db:hover {
-            background-color: #1b5e20;
-        }
+        .btn-upload-db { background-color: #2e7d32; }
+        .btn-upload-db:hover { background-color: #1b5e20; }
 
-        .btn-reset-data {
-            background-color: #d9534f;
-        }
-        .btn-reset-data:hover {
-            background-color: #c9302c;
-        }
+        .btn-reset-data { background-color: #d9534f; }
+        .btn-reset-data:hover { background-color: #c9302c; }
 
         .btn-delete-row {
             background-color: #d9534f;
@@ -483,21 +507,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             gap: 4px;
             transition: background-color 0.2s;
         }
-        .btn-delete-row:hover {
-            background-color: #c9302c;
-        }
+        .btn-delete-row:hover { background-color: #c9302c; }
 
+        .upload-card { max-width: 440px; margin: 12px auto; padding: 22px 18px; }
         .download-box {
             background-color: var(--bg-color);
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 14px;
-            margin-bottom: 8px;
+            margin-bottom: 0;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
-
         .download-box-head {
             display: flex;
             align-items: center;
@@ -506,24 +528,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             font-weight: 600;
             color: var(--text-main);
         }
-
-        .download-url-pill {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 11px;
-            color: var(--text-main);
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 7px 10px;
-            word-break: break-all;
-        }
-
         .wifi-note {
             font-size: 12px;
             color: var(--accent);
             font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
         }
-
         .btn-submit {
             background-color: var(--accent);
             color: white;
@@ -535,10 +549,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             font-weight: 500;
             transition: background-color 0.2s;
         }
-
-        .btn-submit:hover {
-            background-color: var(--accent-hover);
+        .btn-submit:hover { background-color: var(--accent-hover); }
+        .btn-load { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; font-weight: 600; }
+        .upload-divider {
+            display: flex; align-items: center; gap: 10px; margin: 16px 0;
+            color: var(--text-sub); font-size: 12px;
         }
+        .upload-divider::before, .upload-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+        .dropzone {
+            position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 22px 12px; text-align: center; color: var(--accent);
+            border: 2px dashed var(--border-strong); border-radius: 14px; background: var(--bg-color);
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .dropzone:hover, .dropzone:focus-within, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+        .dropzone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .dropzone-title { color: var(--text-main); font-weight: 600; word-break: break-all; }
+        .dropzone-sub { font-size: 12px; color: var(--text-sub); }
 
         .alert {
             padding: 10px 14px;
@@ -547,13 +574,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             margin-bottom: 14px;
             display: none;
         }
-
         .alert-error {
             background-color: rgba(217, 83, 79, 0.1);
             color: #d9534f;
             border: 1px solid rgba(217, 83, 79, 0.3);
         }
-
         .alert-success {
             background-color: rgba(46, 125, 50, 0.1);
             color: #2e7d32;
@@ -571,7 +596,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             display: none;
             line-height: 1.4;
         }
-
         .cache-badge {
             display: inline-block;
             font-size: 11px;
@@ -581,13 +605,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             margin-bottom: 4px;
             text-transform: uppercase;
         }
-
         .cache-badge-new {
             background-color: rgba(46, 125, 50, 0.15);
             color: #2e7d32;
             border: 1px solid rgba(46, 125, 50, 0.4);
         }
-
         .cache-badge-old {
             background-color: rgba(240, 173, 78, 0.15);
             color: #b07d12;
@@ -601,7 +623,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 6px;
             background: var(--card-bg);
         }
 
@@ -617,7 +639,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         th, td {
             border-bottom: 1px solid var(--border);
             border-right: 1px solid var(--border);
-            padding: 8px 6px;
+            padding: 5px 3px;
             font-size: 12px;
             font-weight: normal;
             word-wrap: break-word;
@@ -627,11 +649,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             line-height: 1.3;
         }
 
-        th:last-child, td:last-child {
-            border-right: none;
-        }
+        th:last-child, td:last-child { border-right: none; }
 
-        #tableBody td:nth-child(1), #tableBody th:nth-child(1) { width: 14%; text-align: left; padding-left: 6px; }
+        #tableBody td:nth-child(1), #tableBody th:nth-child(1) { width: 14%; text-align: left; padding-left: 4px; }
         #tableBody td:nth-child(2), #tableBody th:nth-child(2) { width: 16%; text-align: left; }
         #tableBody td:nth-child(3), #tableBody th:nth-child(3) { width: 48%; text-align: left; }
         #tableBody td:nth-child(4), #tableBody th:nth-child(4) { width: 8%; text-align: center; }
@@ -653,9 +673,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         #tableUploadSelisihBody td:nth-child(6), #tableUploadSelisihHeader th:nth-child(6) { width: 20%; text-align: center; }
 
         .admin-table-container {
-            margin-bottom: 16px;
+            margin-bottom: 8px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 6px;
             overflow: hidden;
             background: var(--card-bg);
             box-shadow: var(--shadow);
@@ -664,24 +684,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         .admin-table-header-title {
             background-color: var(--item-hover);
             color: var(--text-main);
-            padding: 10px 14px;
+            padding: 7px 8px;
             font-size: 13px;
             font-weight: 600;
             border-bottom: 1px solid var(--border);
         }
 
-        .tableAdminCustom th:nth-child(1), .tableAdminCustom td:nth-child(1) { width: 18%; text-align: left; padding-left: 6px; }
+        .tableAdminCustom th:nth-child(1), .tableAdminCustom td:nth-child(1) { width: 18%; text-align: left; padding-left: 4px; }
         .tableAdminCustom th:nth-child(2), .tableAdminCustom td:nth-child(2) { width: 15%; text-align: left; }
         .tableAdminCustom th:nth-child(3), .tableAdminCustom td:nth-child(3) { width: 32%; text-align: left; }
         .tableAdminCustom th:nth-child(4), .tableAdminCustom td:nth-child(4) { width: 8%; text-align: center; }
-        .tableAdminCustom th:nth-child(5), .tableAdminCustom td:nth-child(5) { width: 15%; text-align: right; padding-right: 6px; }
+        .tableAdminCustom th:nth-child(5), .tableAdminCustom td:nth-child(5) { width: 15%; text-align: right; padding-right: 3px; }
         .tableAdminCustom th:nth-child(6), .tableAdminCustom td:nth-child(6) { width: 12%; text-align: center; }
 
         .tableAdminCustom tfoot td {
             background-color: var(--item-hover);
             font-weight: 600;
             border-top: 1px solid var(--border);
-            padding: 10px 6px;
+            padding: 7px 3px;
             font-size: 11px;
             color: var(--text-main);
         }
@@ -690,9 +710,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             background-color: var(--card-bg);
             border: 1px solid var(--border-strong);
             color: var(--text-main);
-            padding: 14px 16px;
-            border-radius: 10px;
-            margin-top: 16px;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -710,7 +730,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             background-color: var(--item-hover);
             font-weight: 600;
             border-top: 1px solid var(--border);
-            padding: 10px 6px;
+            padding: 7px 3px;
             font-size: 11px;
             color: var(--text-main);
         }
@@ -724,37 +744,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             z-index: 10;
             text-transform: uppercase;
             font-size: 11px;
-            letter-spacing: 0.3px;
-            padding: 10px 4px;
+            letter-spacing: 0;
+            padding: 7px 2px;
             text-align: center;
         }
 
-        th:nth-child(1), th:nth-child(2), th:nth-child(3) {
-            text-align: left;
-        }
+        th:nth-child(1), th:nth-child(2), th:nth-child(3) { text-align: left; }
 
-        tr:nth-child(even) {
-            background-color: rgba(0, 0, 0, 0.01);
-        }
-
-        tr:hover {
-            background-color: var(--item-hover);
-        }
-
-        tr.last-updated-row {
-            background-color: var(--accent-soft) !important;
-        }
-
-        tr.history-row {
-            border-bottom: 2px solid var(--border);
-        }
-
-        tr.history-row.last-updated-row {
-            background-color: var(--accent-soft) !important;
-        }
+        tr:nth-child(even) { background-color: rgba(0, 0, 0, 0.01); }
+        tr:hover { background-color: var(--item-hover); }
+        tr.last-updated-row { background-color: var(--accent-soft) !important; }
+        tr.history-row { border-bottom: 2px solid var(--border); }
+        tr.history-row.last-updated-row { background-color: var(--accent-soft) !important; }
 
         .td-history {
-            padding: 4px 6px;
+            padding: 2px 4px;
             background-color: var(--bg-color);
             text-align: left;
             font-size: 11px;
@@ -808,20 +812,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             border-color: var(--accent);
         }
 
-        .badge-selisih.badge-selisih-negatif, .badge-selisih-negatif {
-            color: #d9534f !important;
-        }
-
-        .badge-selisih.badge-selisih-positif, .badge-selisih-positif {
-            color: #2e7d32 !important;
-        }
+        .badge-selisih.badge-selisih-negatif, .badge-selisih-negatif { color: #d9534f !important; }
+        .badge-selisih.badge-selisih-positif, .badge-selisih-positif { color: #2e7d32 !important; }
 
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
             background-color: rgba(41, 38, 27, 0.45);
             backdrop-filter: blur(3px);
             display: none;
@@ -831,9 +827,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             padding: 16px;
         }
 
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         .modal-card {
             background: var(--card-bg);
@@ -861,41 +855,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             border: 1px solid var(--border);
         }
 
-        .modal-img-container img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-        }
-
-        .modal-header {
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        .modal-item-title {
-            font-family: 'Source Serif 4', Georgia, serif;
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--accent);
-        }
-
-        .modal-item-desc {
-            font-size: 12px;
-            color: var(--text-sub);
-            margin-top: 4px;
-        }
-
-        .modal-body {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .modal-body label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
+        .modal-img-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .modal-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-item-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; font-weight: 500; color: var(--accent); }
+        .modal-item-desc { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+        .modal-body { display: flex; flex-direction: column; gap: 12px; }
+        .modal-body label { font-size: 12px; font-weight: 600; color: var(--text-main); }
 
         .modal-input {
             font-size: 20px;
@@ -933,27 +898,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             justify-content: center;
         }
 
-        .btn-num:active {
-            background-color: var(--border-strong);
-            transform: scale(0.97);
-        }
+        .btn-num:active { background-color: var(--border-strong); transform: scale(0.97); }
+        .btn-num-del { background-color: rgba(217, 83, 79, 0.1); color: #d9534f; border-color: rgba(217, 83, 79, 0.3); }
+        .btn-num-clear { background-color: rgba(240, 173, 78, 0.1); color: #f0ad4e; border-color: rgba(240, 173, 78, 0.3); }
 
-        .btn-num-del {
-            background-color: rgba(217, 83, 79, 0.1);
-            color: #d9534f;
-            border-color: rgba(217, 83, 79, 0.3);
-        }
-
-        .btn-num-clear {
-            background-color: rgba(240, 173, 78, 0.1);
-            color: #f0ad4e;
-            border-color: rgba(240, 173, 78, 0.3);
-        }
-
-        .modal-action-btns {
-            display: flex;
-            gap: 10px;
-        }
+        .modal-action-btns { display: flex; gap: 10px; }
 
         .btn-action-modal {
             flex: 1;
@@ -972,19 +921,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             box-shadow: var(--shadow);
         }
 
-        .btn-minus {
-            background-color: #d9534f;
-        }
-        .btn-minus:hover {
-            background-color: #c9302c;
-        }
-
-        .btn-plus {
-            background-color: #2e7d32;
-        }
-        .btn-plus:hover {
-            background-color: #1b5e20;
-        }
+        .btn-minus { background-color: #d9534f; }
+        .btn-minus:hover { background-color: #c9302c; }
+        .btn-plus { background-color: #2e7d32; }
+        .btn-plus:hover { background-color: #1b5e20; }
 
         .btn-close-modal {
             background-color: transparent;
@@ -998,9 +938,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             margin-top: 4px;
             transition: all 0.2s;
         }
-        .btn-close-modal:hover {
-            background-color: var(--item-hover);
-        }
+        .btn-close-modal:hover { background-color: var(--item-hover); }
 
         #scannerContainer {
             width: 100%;
@@ -1033,29 +971,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             pointer-events: none;
         }
 
-        .toast-notification.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        .toast-success {
-            border-color: #2e7d32;
-            color: #2e7d32;
-            background-color: rgba(46, 125, 50, 0.08);
-        }
-
-        .toast-error {
-            border-color: #d9534f;
-            color: #d9534f;
-            background-color: rgba(217, 83, 79, 0.08);
-        }
+        .toast-notification.show { transform: translateY(0); opacity: 1; }
+        .toast-success { border-color: #2e7d32; color: #2e7d32; background-color: rgba(46, 125, 50, 0.08); }
+        .toast-error { border-color: #d9534f; color: #d9534f; background-color: rgba(217, 83, 79, 0.08); }
 
         .loading-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
             background-color: rgba(41, 38, 27, 0.5);
             backdrop-filter: blur(3px);
             display: none;
@@ -1066,9 +988,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             color: #ffffff;
         }
 
-        .loading-overlay.active {
-            display: flex;
-        }
+        .loading-overlay.active { display: flex; }
 
         .spinner {
             width: 42px;
@@ -1084,42 +1004,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        /* Kotak upload */
-        .upload-card { max-width: 440px; margin: 12px auto; padding: 22px 18px; }
-        .upload-card .download-box { margin-bottom: 0; padding: 14px; }
-        .btn-load { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; font-weight: 600; }
-        .upload-card .wifi-note { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
-        .upload-divider {
-            display: flex; align-items: center; gap: 10px; margin: 16px 0;
-            color: var(--text-sub); font-size: 12px;
-        }
-        .upload-divider::before, .upload-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-        .dropzone {
-            position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
-            padding: 22px 12px; text-align: center; color: var(--accent);
-            border: 2px dashed var(--border-strong); border-radius: 14px; background: var(--bg-color);
-            transition: border-color 0.2s, background-color 0.2s;
-        }
-        .dropzone:hover, .dropzone:focus-within, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
-        .dropzone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-        .dropzone-title { color: var(--text-main); font-weight: 600; word-break: break-all; }
-        .dropzone-sub { font-size: 12px; color: var(--text-sub); }
-
-        /* Tabel lebih rapat ke tepi */
-        .content { padding: 4px; }
-        .card-laporan { padding: 5px; border-radius: 10px; }
-        .table-responsive { border-radius: 6px; }
-        th { padding: 7px 2px; letter-spacing: 0; }
-        td { padding: 5px 3px; }
-        #tableBody td:nth-child(1), .tableAdminCustom th:nth-child(1), .tableAdminCustom td:nth-child(1) { padding-left: 4px; }
-        .tableAdminCustom th:nth-child(5), .tableAdminCustom td:nth-child(5) { padding-right: 3px; }
-        .tableAdminCustom tfoot td, #tableHasilAkhirFoot td, #tableUploadSelisihFoot td { padding: 7px 3px; }
-        .td-history { padding: 2px 4px; }
-        .admin-table-container { margin-bottom: 8px; border-radius: 6px; }
-        .admin-table-header-title { padding: 7px 8px; }
-        .grand-total-box { margin-top: 8px; padding: 10px; border-radius: 6px; }
-        .search-box-container { margin-top: 6px; gap: 6px; }
-        .laporan-header-actions, .action-bar-hasil { margin-bottom: 6px; }
     </style>
 </head>
 <body>
@@ -1136,7 +1020,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             <i data-lucide="external-link" style="width: 16px; height: 16px; color: var(--accent);"></i>
                             <span>Download Data Stok</span>
                         </div>
-                        
+
                         <button type="button" id="btnLoadApiData" class="btn-submit btn-load">
                             <i data-lucide="external-link" style="width: 18px; height: 18px;"></i> Buka Halaman Download
                         </button>
@@ -1329,6 +1213,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         <button type="button" id="btnExportExcel" class="btn-export-excel">
                             <i data-lucide="file-spreadsheet" style="width: 14px; height: 14px;"></i> Ekspor Ke Excel
                         </button>
+                        <button type="button" id="btnDeleteAllDB" class="btn-reset-data">
+                            <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i> Hapus Data
+                        </button>
                     </div>
                     <div class="table-responsive" id="adminTablesContainer">
                         <div style="text-align: left; color: var(--text-sub); padding: 16px;">Memuat data dari database...</div>
@@ -1368,7 +1255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             <div class="modal-body">
                 <label for="modalInputValue">Jumlah Input:</label>
                 <input type="text" id="modalInputValue" class="modal-input" readonly placeholder="0">
-                
+
                 <div class="modal-action-btns">
                     <button type="button" id="btnModalMinus" class="btn-action-modal btn-minus">
                         <i data-lucide="minus" style="width: 16px; height: 16px;"></i> Kurang
@@ -1421,6 +1308,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     </div>
 
     <script>
+        const ACTIVE_STORE_CODE = <?= json_encode($kode_toko) ?>;
+        const ACTIVE_STORE_NAME = <?= json_encode($nama_toko) ?>;
         const DEFAULT_ACCOUNT = 'SSL';
         const selectedAccount = DEFAULT_ACCOUNT;
 
@@ -1454,7 +1343,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         const tableHasilAkhirBody = document.getElementById('tableHasilAkhirBody');
         const tableHasilAkhirFoot = document.getElementById('tableHasilAkhirFoot');
         const cellTotalHargaFooter = document.getElementById('cellTotalHargaFooter');
-        
+
         const txtSearchSelisihPLU = document.getElementById('txtSearchSelisihPLU');
         const btnCariSelisihPLU = document.getElementById('btnCariSelisihPLU');
         const btnUploadDBSelisihPLU = document.getElementById('btnUploadDBSelisihPLU');
@@ -1535,10 +1424,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         function showToast(message, type = 'success') {
             if (toastTimeout) clearTimeout(toastTimeout);
-            
+
             toastMessage.innerText = message;
             toastNotification.className = 'toast-notification show';
-            
+
             if (type === 'error') {
                 toastNotification.classList.add('toast-error');
             } else {
@@ -1586,25 +1475,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             });
         }
 
+        function getJsonCacheKey() {
+            return `cached_json_${ACTIVE_STORE_CODE}`;
+        }
+
         async function saveToCache(data) {
             try {
                 const db = await initDB();
                 const tx = db.transaction('data_store', 'readwrite');
                 const store = tx.objectStore('data_store');
-                
+
                 const cachePayload = {
                     data: data,
                     timestamp: new Date().toISOString()
                 };
-                
-                store.put(cachePayload, 'cached_json');
+
+                store.put(cachePayload, getJsonCacheKey());
             } catch (err) {
                 console.error('Gagal menyimpan cache:', err);
             }
         }
 
         function getInputCacheKey() {
-            return `cached_input_state_${selectedAccount}`;
+            return `cached_input_state_${ACTIVE_STORE_CODE}_${selectedAccount}`;
         }
 
         async function saveInputStateToCache() {
@@ -1615,7 +1508,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const db = await initDB();
                 const tx = db.transaction('data_store', 'readwrite');
                 const store = tx.objectStore('data_store');
-                
+
                 const inputState = {
                     itemsInputData: globalProcessedItems.map(item => ({
                         key: getItemUniqueKey(item),
@@ -1624,7 +1517,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     })),
                     lastUpdatedKey: lastUpdatedPlumdKey
                 };
-                
+
                 store.put(inputState, cacheKey);
             } catch (err) {
                 console.error('Gagal menyimpan input state ke cache:', err);
@@ -1640,7 +1533,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const tx = db.transaction('data_store', 'readonly');
                 const store = tx.objectStore('data_store');
                 const request = store.get(cacheKey);
-                
+
                 return new Promise((resolve) => {
                     request.onsuccess = function() {
                         if (request.result) {
@@ -1686,7 +1579,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             if (!isoString) return '';
             const d = new Date(isoString);
             if (isNaN(d.getTime())) return '';
-            
+
             const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const date = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
             return `${date} pukul ${time}`;
@@ -1713,8 +1606,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const db = await initDB();
                 const tx = db.transaction('data_store', 'readonly');
                 const store = tx.objectStore('data_store');
-                const request = store.get('cached_json');
-                
+                const request = store.get(getJsonCacheKey());
+
                 request.onsuccess = async function() {
                     if (request.result) {
                         const cacheEntry = request.result;
@@ -1729,7 +1622,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         processData(rawData);
                         await loadInputStateFromCache();
                         alertSuccessUpload.style.display = 'none';
-                        
+
                         displayCacheStatusInfo(false, timeIso);
 
                         const hasFilter = updateMenuLockStatus();
@@ -1754,7 +1647,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         function getFilterCacheKey() {
-            return `so_filter_${selectedAccount}`;
+            return `so_filter_${ACTIVE_STORE_CODE}_${selectedAccount}`;
         }
 
         function saveFilterToCache() {
@@ -1888,7 +1781,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         function filterAndRenderAdminTable() {
             if (!rawAdminRowsData || rawAdminRowsData.length === 0) {
-                adminTablesContainer.innerHTML = `<div style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data di database.</div>`;
+                adminTablesContainer.innerHTML = `<div style="text-align: left; color: var(--text-sub); padding: 16px;">Belum ada data di database untuk toko ${escapeHtml(ACTIVE_STORE_CODE)}.</div>`;
                 adminExportDataGroups = null;
                 return;
             }
@@ -2058,7 +1951,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
 
         async function deleteItemFromDB(namaRak, noshelf, kirikanan, plumd) {
-            if (!confirm(`Apakah kamu yakin ingin menghapus item PLU (${plumd}) ini?\n\nCatatan: Semua riwayat data lama terkait PLU ini di rak/modis ini akan dihapus dari database.`)) {
+            if (!confirm(`Apakah kamu yakin ingin menghapus item PLU (${plumd}) ini?\n\nCatatan: Semua riwayat data lama terkait PLU ini di toko ${ACTIVE_STORE_CODE} akan dihapus dari database.`)) {
                 return;
             }
 
@@ -2090,6 +1983,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             } finally {
                 hideLoading();
             }
+        }
+
+        async function deleteAllDataFromDB() {
+            const kodeAkses = prompt(`PERINGATAN: SELURUH data hasil stock opname toko ${ACTIVE_STORE_CODE} di database akan dihapus permanen.\n\nMasukkan kode toko (${ACTIVE_STORE_CODE}) untuk melanjutkan:`);
+
+            if (kodeAkses === null) {
+                return;
+            }
+
+            if (kodeAkses.trim() === '') {
+                showToast('Kode akses wajib diisi.', 'error');
+                return;
+            }
+
+            showLoading('Menghapus seluruh data...');
+            try {
+                const formData = new FormData();
+                formData.append('action', 'delete_all_db');
+                formData.append('kode_akses', kodeAkses.trim());
+
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    loadAdminDatabaseData();
+                } else {
+                    showToast('Gagal: ' + result.message, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan jaringan saat menghapus data.', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        const btnDeleteAllDB = document.getElementById('btnDeleteAllDB');
+        if (btnDeleteAllDB) {
+            btnDeleteAllDB.addEventListener('click', deleteAllDataFromDB);
         }
 
         function exportAdminTableToExcel() {
@@ -2151,7 +2088,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             XLSX.utils.book_append_sheet(workbook, worksheet, "Full List Hasil SO");
 
             const todayStr = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(workbook, `Full_List_Hasil_SO_${todayStr}.xlsx`);
+            XLSX.writeFile(workbook, `Full_List_Hasil_SO_${ACTIVE_STORE_CODE}_${todayStr}.xlsx`);
         }
 
         if (btnExportExcel) {
@@ -2384,7 +2321,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             if (!html5QrCode) {
                 html5QrCode = new Html5Qrcode("scannerContainer");
             }
-            
+
             const config = { fps: 10, qrbox: { width: 220, height: 180 } };
             html5QrCode.start(
                 { facingMode: "environment" },
@@ -2437,13 +2374,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const item = items[i];
                 const stokLpp = (parseInt(item.QTY) || 0) + (parseInt(item.NPB) || 0);
                 const modis = `${item.NAMA_RAK_SHORT}-${item.NOSHELF || ''}-${item.KIRIKANAN || ''}`;
-                
+
                 const itemKey = getItemUniqueKey(item);
                 const isHighlight = (itemKey === lastUpdatedPlumdKey);
                 const highlightClass = isHighlight ? 'last-updated-row' : '';
 
                 const valFisik = item.STOK_FISIK !== undefined ? item.STOK_FISIK : '';
-                
+
                 const currentFisikVal = item.STOK_FISIK !== undefined ? item.STOK_FISIK : 0;
                 const diff = currentFisikVal - stokLpp;
                 let selisihStr = '';
@@ -2496,7 +2433,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const item = currentFilteredItems[i];
                 const stokLpp = (parseInt(item.QTY) || 0) + (parseInt(item.NPB) || 0);
                 const modis = `${item.NAMA_RAK_SHORT}-${item.NOSHELF || ''}-${item.KIRIKANAN || ''}`;
-                
+
                 let selisih = 0;
 
                 if (item.STOK_FISIK === undefined) {
@@ -2579,7 +2516,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             lines.forEach(line => {
                 const trimmed = line.trim();
                 if (!trimmed) return;
-                
+
                 const parts = trimmed.split(/\s+/);
                 if (parts.length >= 2) {
                     const plu = parts[0].trim();
@@ -2693,7 +2630,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 return;
             }
 
-            if (!confirm('Apakah kamu yakin ingin mengupload data selisih PLU ini ke database MySQL?')) {
+            if (!confirm(`Apakah kamu yakin ingin mengupload data selisih PLU ini ke database MySQL untuk toko ${ACTIVE_STORE_CODE}?`)) {
                 return;
             }
 
@@ -2741,7 +2678,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 return;
             }
 
-            if (!confirm('Apakah kamu yakin ingin mengupload seluruh data tabel ini ke database MySQL?')) {
+            if (!confirm(`Apakah kamu yakin ingin mengupload seluruh data tabel ini ke database MySQL untuk toko ${ACTIVE_STORE_CODE}?`)) {
                 return;
             }
 
@@ -2793,7 +2730,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             } finally {
                 hideLoading();
                 btnUploadDB.disabled = false;
-                btnUploadDB.innerHTML = '<i data-lucide="database" style="width: 14px; height: 14px;"></i> Upload Data';
+                btnUploadDB.innerHTML = '<i data-lucide="database" style="width: 14px; height: 14px;"></i> Upload';
                 if (window.lucide) {
                     lucide.createIcons();
                 }
@@ -2822,7 +2759,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             for (let i = 0; i < currentFilteredItems.length; i++) {
                 const item = currentFilteredItems[i];
                 const stokLpp = (parseInt(item.QTY) || 0) + (parseInt(item.NPB) || 0);
-                
+
                 let selisih = 0;
                 if (item.STOK_FISIK === undefined) {
                     selisih = -stokLpp;
@@ -2837,7 +2774,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                     const plumd = String(item.PLUMD || '').trim();
                     const desc = String(item.DESC2 || '').trim();
-                    
+
                     const formattedLine = {
                         plumd: plumd,
                         desc: desc,
@@ -2969,7 +2906,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
 
             activeItemKey = uniqueKey;
-            
+
             const item = globalProcessedItems.find(it => getItemUniqueKey(it) === uniqueKey);
             if (!item) return;
 
@@ -2992,7 +2929,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         async function updateItemStock(op) {
             if (!activeItemKey) return;
-            
+
             const item = globalProcessedItems.find(it => getItemUniqueKey(it) === activeItemKey);
             if (!item) return;
 
