@@ -31,6 +31,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
 $kode_toko = $_SESSION['kode_toko'] ?? '';
 $nama_toko = $_SESSION['nama_toko'] ?? '';
 $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
+$kode_tampil = $kode_toko !== '' ? $kode_toko : '-';
+$nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -57,6 +59,7 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             --item-hover: #f5f4ee;
             --overlay-bg: rgba(41, 38, 27, 0.42);
             --shadow: 0 2px 8px rgba(41, 38, 27, 0.05), 0 8px 24px rgba(41, 38, 27, 0.04);
+            --popover-shadow: 0 10px 30px rgba(41, 38, 27, 0.16), 0 2px 8px rgba(41, 38, 27, 0.08);
             --sidebar-shadow: 4px 0 24px rgba(41, 38, 27, 0.14);
             --sidebar-width: 300px;
             --header-height: 52px;
@@ -78,6 +81,7 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
                 --item-hover: #353532;
                 --overlay-bg: rgba(0, 0, 0, 0.62);
                 --shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.2);
+                --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
                 --sidebar-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
             }
         }
@@ -115,7 +119,7 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             background-color: var(--bg-color);
             border-bottom: 1px solid var(--border);
             display: grid;
-            grid-template-columns: 48px 1fr auto;
+            grid-template-columns: 48px 1fr 48px;
             align-items: center;
             padding: 0 8px;
             gap: 6px;
@@ -136,10 +140,11 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             justify-content: flex-end;
         }
 
-        .hamburger-btn {
+        .hamburger-btn,
+        .account-btn {
             width: 36px;
             height: 36px;
-            border-radius: 9px;
+            border-radius: 999px;
             border: 1px solid var(--border);
             background: var(--card-bg);
             color: var(--text-main);
@@ -147,37 +152,30 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
         }
 
-        .hamburger-btn:hover {
+        .hamburger-btn {
+            border-radius: 9px;
+        }
+
+        .hamburger-btn:hover,
+        .account-btn:hover,
+        .account-btn[aria-expanded="true"] {
             background: var(--item-hover);
             border-color: var(--border-strong);
             color: var(--accent);
         }
 
-        .hamburger-btn:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
+        .account-btn[aria-expanded="true"] {
+            background: var(--accent-soft);
+            border-color: var(--accent);
         }
 
-        .store-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            height: 32px;
-            padding: 0 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border-strong);
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-            max-width: 140px;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .hamburger-btn:focus-visible,
+        .account-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
         .active-menu-title {
@@ -191,6 +189,124 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             overflow: hidden;
             text-overflow: ellipsis;
             padding: 0 4px;
+        }
+
+        /* POPUP AKUN ALA GMAIL */
+        .account-popover {
+            position: fixed;
+            top: calc(var(--header-height) + 8px);
+            right: 12px;
+            width: 296px;
+            max-width: calc(100vw - 24px);
+            background: var(--card-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+            box-shadow: var(--popover-shadow);
+            padding: 16px;
+            z-index: 300;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.98);
+            transform-origin: top right;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+        }
+
+        .account-popover.is-open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .account-popover-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .account-avatar-lg {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .account-popover-caption {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            letter-spacing: 0.3px;
+        }
+
+        .account-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        .account-info-item {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .account-info-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-sub);
+			text-align: center;
+        }
+
+        .account-info-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+			text-align: center;
+        }
+
+        .popover-logout-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(217, 83, 79, 0.35);
+            background-color: rgba(217, 83, 79, 0.1);
+            color: #d9534f;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .popover-logout-btn:hover {
+            background-color: #d9534f;
+            border-color: #d9534f;
+            color: #ffffff;
+        }
+
+        .popover-logout-btn:focus-visible {
+            outline: 2px solid #d9534f;
+            outline-offset: 2px;
         }
 
         /* IKON ANIMASI PENUNJUK KE HAMBURGER */
@@ -429,43 +545,6 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             outline-offset: 2px;
         }
 
-        /* TOMBOL LOGOUT DI ATAS FOOTER SIDEBAR */
-        .sidebar-logout-wrap {
-            flex-shrink: 0;
-            padding: 10px 12px;
-            border-top: 1px solid var(--border);
-            background-color: var(--sidebar-bg);
-        }
-
-        .logout-btn {
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 14px;
-            border-radius: 9px;
-            border: 1px solid rgba(217, 83, 79, 0.35);
-            background-color: rgba(217, 83, 79, 0.1);
-            color: #d9534f;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-        }
-
-        .logout-btn:hover {
-            background-color: #d9534f;
-            border-color: #d9534f;
-            color: #ffffff;
-        }
-
-        .logout-btn:focus-visible {
-            outline: 2px solid #d9534f;
-            outline-offset: 2px;
-        }
-
         .sidebar-footer {
             flex-shrink: 0;
             text-align: center;
@@ -553,22 +632,22 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
         }
 
         .announcement-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             background: var(--accent-soft);
             color: var(--accent);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.5px;
             text-transform: uppercase;
-            padding: 4px 10px;
+            padding: 5px 11px;
             border-radius: 999px;
         }
 
@@ -585,21 +664,47 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             50% { opacity: 0.4; transform: scale(0.8); }
         }
 
-        .announcement-text-box {
-            width: 100%;
-            min-height: 96px;
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
             background: var(--bg-color);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 14px 16px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.55;
             color: var(--text-main);
-            font-family: inherit;
-            font-size: 13.5px;
-            line-height: 1.6;
-            white-space: pre-line;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+            transition: border-color 0.18s ease;
+        }
+
+        .info-row:hover {
+            border-color: var(--border-strong);
+        }
+
+        .info-row-bullet {
+            flex-shrink: 0;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 7px;
+        }
+
+        .info-row-text {
+            flex: 1;
+        }
+
+        .info-row-text strong {
+            color: var(--text-main);
+            font-weight: 600;
         }
 
         .quick-access-section {
@@ -716,10 +821,13 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
         }
 
         @media (max-width: 600px) {
-            .store-badge {
-                max-width: 96px;
-                padding: 0 8px;
-                font-size: 11px;
+            .announcement-box {
+                padding: 15px 16px;
+            }
+
+            .info-row {
+                padding: 10px 12px;
+                font-size: 12.5px;
             }
 
             .quick-access-grid {
@@ -759,16 +867,60 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
         </div>
         <div class="active-menu-title" id="activeMenuTitle">Beranda</div>
         <div class="header-right">
-            <div
-                class="store-badge"
-                id="headerStoreBadge"
-                title="<?= htmlspecialchars($toko_label !== '' ? $toko_label : 'Kode Toko') ?>"
+            <button
+                type="button"
+                class="account-btn"
+                id="accountBtn"
+                aria-label="Informasi akun toko"
+                aria-expanded="false"
+                aria-controls="accountPopover"
+                title="<?= htmlspecialchars($toko_label !== '' ? $toko_label : 'Informasi Toko') ?>"
             >
-                
-                <span><?= htmlspecialchars($kode_toko !== '' ? $kode_toko : '-') ?></span>
-            </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                    <circle cx="12" cy="8" r="4" />
+                </svg>
+            </button>
         </div>
     </header>
+
+    <!-- POPUP AKUN ALA GMAIL -->
+    <div
+        class="account-popover"
+        id="accountPopover"
+        role="dialog"
+        aria-label="Detail Toko dan Logout"
+    >
+        <div class="account-popover-top">
+            <div class="account-avatar-lg" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                    <circle cx="12" cy="8" r="4" />
+                </svg>
+            </div>
+            <div class="account-popover-caption">Informasi Sesi Akun</div>
+        </div>
+
+        <div class="account-info-list">
+            <div class="account-info-item">
+                <span class="account-info-label">Kode Toko</span>
+                <span class="account-info-value"><?= htmlspecialchars($kode_tampil) ?></span>
+            </div>
+            <div class="account-info-item">
+                <span class="account-info-label">Nama Toko</span>
+                <span class="account-info-value"><?= htmlspecialchars($nama_tampil) ?></span>
+            </div>
+        </div>
+
+        <a href="?action=logout" class="popover-logout-btn" id="logoutBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Logout</span>
+        </a>
+    </div>
 
     <!-- IKON ANIMASI PENUNJUK KE HAMBURGER -->
     <div class="menu-hint-pointer" id="menuHintPointer" aria-hidden="true">
@@ -863,18 +1015,6 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             </nav>
         </div>
 
-        <!-- TOMBOL LOGOUT DI ATAS FOOTER SIDEBAR -->
-        <div class="sidebar-logout-wrap">
-            <a href="?action=logout" class="logout-btn" id="logoutBtn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <polyline points="16 17 21 12 16 7" />
-                    <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span>Logout</span>
-            </a>
-        </div>
-
         <div class="sidebar-footer">~ &copy; M.H.R ~</div>
     </aside>
 
@@ -889,13 +1029,34 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
                         <span class="announcement-badge">
                             <span class="badge-dot"></span> Informasi Apps
                         </span>
-                        <?php if ($toko_label !== ''): ?>
-                            <span style="font-size: 12px; font-weight: 600; color: var(--text-sub);">
-                                Toko : <?= htmlspecialchars($toko_label) ?>
-                            </span>
-                        <?php endif; ?>
                     </div>
-                    <div class="announcement-text-box" id="announcementText">• Menu Cek Harga Produk, Scan ITT PJR, Dan POS Kasir Manualan menggunakan data harga produk dari toko SDS atau FRC ...&#10;• Menu Indomarc Apps hanya bisa di akses dengan wifi doogle ...&#10;• Download data stok di menu Stock Opname hanya bisa di akses dengan wifi doogle, kalau tidak ada wifi doogle gunakan email toko saja untuk mengirim data stok nya ...&#10;• Gunakan email toko untuk mengirim data kas untuk menu Rekap Kas POS ...</div>
+
+                    <ul class="info-list" id="announcementText">
+                        <li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan data harga produk dari toko <strong>SDS</strong> atau <strong>FRC</strong>.
+                            </div>
+                        </li>
+                        <li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Menu <strong>Indomarc Apps</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>.
+                            </div>
+                        </li>
+                        <li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Download data stok di menu <strong>Stock Opname</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>; jika tidak ada Wi-Fi Doogle, gunakan <strong>email toko</strong> untuk mengirim data stoknya.
+                            </div>
+                        </li>
+                        <li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Gunakan <strong>email toko</strong> untuk mengirim data kas pada menu <strong>Rekap Kas POS</strong>.
+                            </div>
+                        </li>
+                    </ul>
                 </div>
 
                 <div class="quick-access-section">
@@ -953,6 +1114,8 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const accountBtn = document.getElementById('accountBtn');
+        const accountPopover = document.getElementById('accountPopover');
         const menuHintPointer = document.getElementById('menuHintPointer');
         const activeMenuTitle = document.getElementById('activeMenuTitle');
         const dashboardView = document.getElementById('dashboardView');
@@ -990,10 +1153,16 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             menuHintPointer.classList.add('hide');
         }
 
+        function setAccountPopoverOpen(isOpen) {
+            accountPopover.classList.toggle('is-open', isOpen);
+            accountBtn.setAttribute('aria-expanded', String(isOpen));
+        }
+
         function setSidebarOpen(isOpen) {
             document.body.classList.toggle('sidebar-open', isOpen);
             hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
             if (isOpen) {
+                setAccountPopoverOpen(false);
                 dismissMenuHint();
             }
         }
@@ -1087,6 +1256,29 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
             setTimeout(dismissMenuHint, 6500);
         });
 
+        accountBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isOpen = accountPopover.classList.contains('is-open');
+            setAccountPopoverOpen(!isOpen);
+        });
+
+        document.addEventListener('click', function (e) {
+            if (
+                accountPopover.classList.contains('is-open') &&
+                !accountPopover.contains(e.target) &&
+                !accountBtn.contains(e.target)
+            ) {
+                setAccountPopoverOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                setAccountPopoverOpen(false);
+                setSidebarOpen(false);
+            }
+        });
+
         hamburgerBtn.addEventListener('click', function () {
             const isOpen = document.body.classList.contains('sidebar-open');
             setSidebarOpen(!isOpen);
@@ -1118,6 +1310,7 @@ $toko_label = trim($kode_toko . ($nama_toko !== '' ? ' - ' . $nama_toko : ''));
         menuItems.forEach(function (link) {
             link.addEventListener('click', function (e) {
                 dismissMenuHint();
+                setAccountPopoverOpen(false);
 
                 if (this.getAttribute('target') === '_blank') {
                     setSidebarOpen(false);
