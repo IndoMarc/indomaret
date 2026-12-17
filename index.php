@@ -966,6 +966,11 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                     <span>Cek Harga Produk</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
+                <a href="cek_barcode.php" target="contentFrame" class="menu-item">
+                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
+                    <span>Cek Barcode PLU</span>
+                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                </a>
                 <a href="scan_itt.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="8" y1="8" x2="8" y2="9"/><line x1="12" y1="8" x2="12" y2="9"/><line x1="16" y1="8" x2="16" y2="9"/><line x1="8" y1="15" x2="8" y2="16"/><line x1="12" y1="15" x2="12" y2="16"/><line x1="16" y1="15" x2="16" y2="16"/></svg>
                     <span>Scan ITT PJR</span>
@@ -978,7 +983,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 </a>
                 <a href="rekap_kas.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-                    <span>Rekap Kas POS</span>
+                    <span>Rekap Kas POS.Net</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
 
@@ -1035,7 +1040,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan data harga produk dari toko <strong>SDS</strong> atau <strong>FRC</strong>.
+                                Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan data harga produk dari toko <strong>SDS</strong>, dan menu <strong>Cek Barcode PLU</strong> dari toko <strong>SDN</strong>.
                             </div>
                         </li>
                         <li class="info-row">
@@ -1047,13 +1052,13 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Download data stok di menu <strong>Stock Opname</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>; jika tidak ada Wi-Fi Doogle, gunakan <strong>email toko</strong> untuk mengirim data stoknya.
+                                Download data stok di menu <strong>Stock Opname</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>. jika tidak ada Wi-Fi Doogle, gunakan <strong>email toko</strong> untuk mengirim data stoknya.
                             </div>
                         </li>
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Gunakan <strong>email toko</strong> untuk mengirim data kas pada menu <strong>Rekap Kas POS</strong>.
+                                Gunakan <strong>email toko</strong> untuk mengirim data kas pada menu <strong>Rekap Kas POS.Net</strong>.
                             </div>
                         </li>
                     </ul>
