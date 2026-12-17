@@ -11,8 +11,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/koneksi.php';
 
-function initStoreDatabaseSchema(?PDO $pdo): void {
-    if (!$pdo) return;
+function initStoreDatabaseSchema(?PDO $pdo): bool {
+    if (!$pdo) return false;
     try {
         $pdo->exec("
             CREATE TABLE IF NOT EXISTS toko_akun (
@@ -56,16 +56,26 @@ function initStoreDatabaseSchema(?PDO $pdo): void {
                 $pdo->exec("ALTER TABLE sales_reports ADD COLUMN kode_toko VARCHAR(50) NOT NULL DEFAULT '' AFTER id");
             }
         }
+
+        return true;
     } catch (PDOException $e) {
         error_log('Gagal memastikan skema database toko: ' . $e->getMessage());
+        return false;
     }
 }
 
-$pdoAuth = getDbConnection();
-initStoreDatabaseSchema($pdoAuth);
+function ensureStoreSchemaOnce(): void {
+    if (!empty($_SESSION['store_schema_checked'])) {
+        return;
+    }
+    $pdo = getDbConnection();
+    if ($pdo && initStoreDatabaseSchema($pdo)) {
+        $_SESSION['store_schema_checked'] = true;
+    }
+}
 
 if (isset($_GET['logout'])) {
-    unset($_SESSION['kode_toko'], $_SESSION['nama_toko'], $_SESSION['cashier_account'], $_SESSION['receipt_data']);
+    unset($_SESSION['kode_toko'], $_SESSION['nama_toko'], $_SESSION['cashier_account'], $_SESSION['receipt_data'], $_SESSION['store_schema_checked']);
     $_SESSION['cart'] = [];
     $redirectUrl = strtok($_SERVER['REQUEST_URI'], '?');
     header('Location: ' . $redirectUrl);
@@ -74,16 +84,19 @@ if (isset($_GET['logout'])) {
 
 function requireStoreLogin(string $appTitle = 'Sistem Toko'): void {
     if (isset($_SESSION['kode_toko'], $_SESSION['nama_toko']) && $_SESSION['kode_toko'] !== '') {
+        ensureStoreSchemaOnce();
         return;
     }
 
-    $pdo = getDbConnection();
     $authError = '';
     $authSuccess = '';
     $activeTab = $_POST['form_tab'] ?? 'login';
     $prefillKodeToko = '';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['auth_action'])) {
+        ensureStoreSchemaOnce();
+        $pdo = getDbConnection();
+
         if ($_POST['auth_action'] === 'register_store') {
             $kodeToko = strtoupper(trim($_POST['kode_toko'] ?? ''));
             $namaToko = strtoupper(trim($_POST['nama_toko'] ?? ''));
@@ -93,7 +106,7 @@ function requireStoreLogin(string $appTitle = 'Sistem Toko'): void {
                 $authError = 'Kode toko dan nama toko wajib diisi.';
             } elseif (!$pdo) {
                 $activeTab = 'register';
-                $authError = 'Koneksi database gagal.';
+                $authError = 'Koneksi database gagal atau timeout.';
             } else {
                 $cek = $pdo->prepare("SELECT kode_toko FROM toko_akun WHERE kode_toko = ?");
                 $cek->execute([$kodeToko]);
@@ -105,7 +118,6 @@ function requireStoreLogin(string $appTitle = 'Sistem Toko'): void {
                     $ins = $pdo->prepare("INSERT INTO toko_akun (kode_toko, nama_toko) VALUES (?, ?)");
                     $ins->execute([$kodeToko, $namaToko]);
 
-                    // Tidak langsung login: arahkan ke tab Masuk dengan pesan berhasil
                     $activeTab = 'login';
                     $prefillKodeToko = $kodeToko;
                     $authSuccess = "Pendaftaran toko {$kodeToko} ({$namaToko}) berhasil! Silakan login.";
@@ -119,7 +131,7 @@ function requireStoreLogin(string $appTitle = 'Sistem Toko'): void {
             if ($kodeToko === '') {
                 $authError = 'Masukkan kode toko terlebih dahulu.';
             } elseif (!$pdo) {
-                $authError = 'Koneksi database gagal.';
+                $authError = 'Koneksi database gagal atau timeout.';
             } else {
                 $stmt = $pdo->prepare("SELECT kode_toko, nama_toko FROM toko_akun WHERE kode_toko = ?");
                 $stmt->execute([$kodeToko]);
@@ -334,7 +346,6 @@ function requireStoreLogin(string $appTitle = 'Sistem Toko'): void {
             <div class="auth-error"><?= $esc($authError) ?></div>
         <?php endif; ?>
 
-        <!-- Form Masuk (Hanya Kode Toko) -->
         <form method="POST" action="" id="formLogin" style="display: <?= $activeTab === 'login' ? 'block' : 'none' ?>;">
             <input type="hidden" name="auth_action" value="login_store">
             <input type="hidden" name="form_tab" value="login">
@@ -345,7 +356,6 @@ function requireStoreLogin(string $appTitle = 'Sistem Toko'): void {
             <button type="submit" class="btn-auth">Login</button>
         </form>
 
-        <!-- Form Daftar Toko Baru (Kode Toko + Nama Toko) -->
         <form method="POST" action="" id="formRegister" style="display: <?= $activeTab === 'register' ? 'block' : 'none' ?>;">
             <input type="hidden" name="auth_action" value="register_store">
             <input type="hidden" name="form_tab" value="register">
