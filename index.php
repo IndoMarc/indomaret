@@ -1185,13 +1185,8 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
 
-                <div class="menu-group-label">Apps Lainnya</div>
-
-                <a href="http://192.168.137.1:3000" target="_blank" class="menu-item external-link">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                    <span>Indomarc Apps</span>
-                    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                </a>
+                
+                
             </nav>
         </div>
 
@@ -1218,12 +1213,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                                 Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan data harga produk dari toko <strong>SDS</strong>, dan menu <strong>Cek Barcode PLU</strong> dari toko <strong>SDN</strong>.
                             </div>
                         </li>
-                        <li class="info-row">
-                            <span class="info-row-bullet" aria-hidden="true"></span>
-                            <div class="info-row-text">
-                                Menu <strong>Indomarc Apps</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>.
-                            </div>
-                        </li>
+                        
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">

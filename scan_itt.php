@@ -1,7 +1,4 @@
 <?php
-/**
- * Pencarian Data Produk - Scan ITT PJR
- */
 
 const JSON_FILE = __DIR__ . '/data_produk.json';
 const PER_PAGE  = 1;

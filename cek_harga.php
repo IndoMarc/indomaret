@@ -1,9 +1,4 @@
 <?php
-/**
- * Cek Harga Produk
- * Taruh file ini satu folder dengan data_produk.json lalu buka lewat server PHP:
- *   php -S localhost:8000   →   http://localhost:8000/index.php
- */
 
 const JSON_FILE = __DIR__ . '/data_produk.json'; // ganti jika nama file berbeda
 const PER_PAGE  = 15;
@@ -54,262 +49,337 @@ function rp($n): string { return number_format((float)$n, 0, ',', '.'); }
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cek Harga Produk</title>
-<!-- Google Fonts: Inter & Source Serif 4 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
-<!-- html5-qrcode CDN -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
 :root{
-  --bg-color: #faf9f5;
-  --card-bg: #ffffff;
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface-muted: #f4f2ea;
   --border: #e8e6dc;
   --border-strong: #d6d3c4;
-  --text-main: #29261b;
-  --text-sub: #6f6d63;
+  --text: #29261b;
+  --muted: #6f6d63;
   --accent: #c96442;
   --accent-hover: #b5573a;
   --accent-soft: #f4e9e2;
-  --item-bg: #ffffff;
-  --item-hover: #f5f4ee;
-  --shadow: 0 1px 2px rgba(41, 38, 27, 0.04), 0 4px 16px rgba(41, 38, 27, 0.04);
-  --green: #3d7a4f;
-  --green-bg: #e8f1ea;
-  --red: #b3402a;
-  --red-bg: #fbeae5;
+  --promo: #2d7a4f;
+  --promo-bg: #e9f5ee;
+  --danger: #d9534f;
+  --danger-bg: rgba(217, 83, 79, 0.12);
+  --overlay-bg: rgba(41, 38, 27, 0.62);
 }
 
-@media (prefers-color-scheme:dark){
+@media (prefers-color-scheme: dark){
   :root{
-    --bg-color: #262624;
-    --card-bg: #30302e;
+    --bg: #262624;
+    --surface: #30302e;
+    --surface-muted: #2a2a28;
     --border: #3d3d3a;
     --border-strong: #52514d;
-    --text-main: #f0eee6;
-    --text-sub: #a8a69b;
+    --text: #f0eee6;
+    --muted: #a8a69b;
     --accent: #d97757;
     --accent-hover: #e48a6b;
     --accent-soft: #3d332e;
-    --item-bg: #30302e;
-    --item-hover: #3a3a37;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.2);
-    --green: #8cc79c;
-    --green-bg: #2c3a31;
-    --red: #f0a28e;
-    --red-bg: #43302b;
+    --promo: #7fd1a1;
+    --promo-bg: #22352b;
+    --danger: #e57373;
+    --danger-bg: rgba(229, 115, 115, 0.16);
+    --overlay-bg: rgba(0, 0, 0, 0.72);
   }
 }
 
-*{box-sizing:border-box; margin:0; padding:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
 body{
-  margin:0;
-  background-color: var(--bg-color);
-  color: var(--text-main);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
 }
 
-.wrap{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
-h1{
-  font-family: 'Source Serif 4', Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(24px, 4vw, 32px);
-  margin: 0;
-  letter-spacing: -0.4px;
-  color: var(--text-main);
+.wrap{
+  max-width:960px;
+  margin:0 auto;
+  padding:max(14px,env(safe-area-inset-top)) 14px calc(56px + env(safe-area-inset-bottom));
+}
+
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(10px);
+  padding:6px 0 12px;
 }
 
 form.search{
-  max-width:720px;
-  margin:0 auto 16px;
-  background: var(--item-bg);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--surface);
   border:1px solid var(--border);
   border-radius:14px;
-  padding:8px 8px 8px 16px;
-  display:flex;
-  gap:8px;
-  align-items:center;
-  box-shadow: var(--shadow);
-  transition:border-color .2s, box-shadow .2s;
+  padding:5px 5px 5px 14px;
+  transition:border-color .15s,box-shadow .15s;
 }
-form.search:focus-within{border-color:var(--accent); box-shadow: 0 0 0 2px var(--accent-soft);}
-form.search svg.search-icon{flex:none;color:var(--text-sub);}
+form.search:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+form.search svg.search-icon{flex:none;color:var(--muted);}
 form.search input{
   flex:1;
   min-width:0;
   border:0;
   outline:0;
   background:transparent;
-  color:var(--text-main);
+  color:var(--text);
   font:inherit;
+  font-size:16px;
   padding:8px 0;
 }
-form.search input::placeholder{color: var(--text-sub); opacity: 0.8;}
+form.search input::placeholder{color:var(--muted);}
 
 button,.btn{
   font:inherit;
-  cursor:pointer;
   border:0;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
   border-radius:10px;
-  padding:10px 14px;
+  min-height:42px;
+  min-width:42px;
+  padding:0 12px;
   background:var(--accent);
   color:#fff;
   text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
   transition:background .15s;
+  touch-action:manipulation;
 }
-button:hover,.btn:hover{background:var(--accent-hover)}
-.hint{text-align:center;color:var(--text-sub);font-size:14px;margin:10px 0 0}
+button:hover,.btn:hover{background:var(--accent-hover);}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.meta-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin:4px 2px 14px;
+  font-size:13px;
+  color:var(--muted);
+}
+.hint{text-align:center;color:var(--muted);font-size:13.5px;padding:44px 12px;}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
+@media (min-width:640px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+}
+
 .card{
-  background: var(--card-bg);
+  background:var(--surface);
   border:1px solid var(--border);
-  border-radius:16px;
-  padding:18px;
+  border-radius:14px;
+  padding:14px;
   display:flex;
   flex-direction:column;
+  gap:10px;
+}
+
+.card-top{
+  display:flex;
   justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.plu{
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.badge-promo{
+  font-size:11px;
+  font-weight:600;
+  color:var(--promo);
+  background:var(--promo-bg);
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+.card-main{
+  display:flex;
+  align-items:flex-start;
   gap:12px;
-  height:100%;
-  text-align:left;
-  box-shadow: var(--shadow);
-  transition:transform .15s,box-shadow .15s;
 }
-.card:hover{transform:translateY(-2px);box-shadow: 0 8px 24px rgba(0,0,0,.08)}
-
-.card-body-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  justify-content: space-between;
+.card-info{
+  flex:1;
+  min-width:0;
 }
-
-.card-content {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-align: left;
-  flex: 1;
-  min-width: 0;
+.desk{
+  font-size:15px;
+  font-weight:600;
+  color:var(--text);
+  overflow-wrap:anywhere;
+  margin-bottom:6px;
 }
-
-.product-img {
-  width: 75px;
-  height: 75px;
-  object-fit: contain;
-  border-radius: 10px;
-  background: var(--item-hover);
-  flex: none;
-  border: 1px solid var(--border);
+.price-row{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.price-now{
+  font-size:17px;
+  font-weight:700;
+  color:var(--text);
+}
+.price-now.is-promo{color:var(--promo);}
+.price-old{
+  font-size:12.5px;
+  color:var(--muted);
+  text-decoration:line-through;
 }
 
-.plu-text { color: var(--text-sub); font-size: 13px; text-align: left; font-weight: 500;}
-.desk-text { 
-  font-family: 'Source Serif 4', Georgia, serif; 
-  font-size: 17px; 
-  font-weight: 500;
-  line-height: 1.3; 
-  margin: 0; 
-  text-align: left; 
-  color: var(--text-main);
+.thumb{
+  width:64px;
+  height:64px;
+  flex:none;
+  border-radius:10px;
+  object-fit:contain;
+  background:var(--surface-muted);
+  border:1px solid var(--border);
 }
-.price-normal { font-weight: 600; text-align: left; color: var(--text-main); margin-top: 4px;}
-.price-normal.has-promo { text-decoration: line-through; color: var(--text-sub); font-weight: 400; font-size: 13px;}
-.price-promo { color: var(--green); font-weight: 600; font-size: 17px; text-align: left; }
 
-.promo-box {
-  background: var(--accent-soft);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 13px;
-  text-align: left;
-  margin-top: 4px;
-  border: 1px solid var(--border);
+.promo-wrap{
+  border-top:1px solid var(--border);
+  padding-top:8px;
 }
-.promo-title { font-weight: 600; color: var(--accent); margin-bottom: 2px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-.promo-content { display: none; margin-top: 6px; color: var(--text-main); }
-.promo-content.show { display: block; }
+.promo-btn{
+  width:100%;
+  background:transparent;
+  color:var(--accent);
+  min-height:30px;
+  padding:2px 0;
+  font-size:12.5px;
+  font-weight:600;
+  justify-content:space-between;
+}
+.promo-btn:hover{background:transparent;color:var(--accent-hover);}
+.promo-list{
+  display:none;
+  margin-top:6px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:var(--accent-soft);
+  font-size:12.5px;
+  color:var(--text);
+}
+.promo-list.show{display:block;}
+.promo-item + .promo-item{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border-strong);}
+.promo-period{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;}
 
-.empty{text-align:center;color:var(--text-sub);padding:56px 0}
-.error{max-width:720px;margin:24px auto;background:var(--red-bg);color:var(--red);padding:12px 16px;border-radius:12px;border:1px solid var(--border)}
+.empty{text-align:center;color:var(--muted);padding:48px 12px;}
+.error{
+  background:var(--danger-bg);
+  color:var(--danger);
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  padding:12px 14px;
+  font-size:14px;
+}
 
-nav.pager{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:32px}
+nav.pager{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin-top:22px;
+  flex-wrap:wrap;
+}
 nav.pager a,nav.pager span{
-  min-width:90px;
-  height:40px;
-  padding:0 16px;
+  min-height:40px;
+  padding:0 14px;
   border-radius:10px;
   border:1px solid var(--border);
-  background: var(--card-bg);
-  color:var(--text-main);
+  background:var(--surface);
+  color:var(--text);
   text-decoration:none;
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  font-size:14px;
-  font-weight: 500;
-  box-shadow: var(--shadow);
+  font-size:13.5px;
+  font-weight:500;
 }
-nav.pager a:hover{border-color:var(--accent);color:var(--accent)}
-nav.pager .off{opacity:.4;pointer-events:none}
+nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+nav.pager .off{opacity:.4;pointer-events:none;}
+nav.pager .page-info{border:0;background:transparent;color:var(--muted);}
 
-/* Scanner Modal Styling */
-#scanner-container {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(41, 38, 27, 0.75);
-  z-index: 9999;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  padding: 16px;
+#scanner-container{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:var(--overlay-bg);
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  padding:16px;
 }
-#reader {
-  width: 100%;
-  max-width: 400px;
-  background: var(--card-bg);
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--border);
+#reader{
+  width:100%;
+  max-width:400px;
+  border-radius:14px;
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
 }
-.scanner-close {
-  margin-top: 15px;
-  background: var(--red);
+.scanner-close{
+  margin-top:14px;
+  background:var(--danger);
+  padding:0 20px;
 }
 </style>
 </head>
-<body class="<?= $q !== '' ? 'has-q' : '' ?>">
+<body>
 <div class="wrap">
-  <form class="search" id="searchForm" method="get" action="">
-    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input type="search" id="searchInput" name="q" value="<?= e($q) ?>" placeholder="Ketik PLU, Barcode, atau Nama Produk" autofocus autocomplete="off">
-    <!-- Tombol Kamera untuk Scan Barcode -->
-    <button type="button" id="btnScan" title="Scan Barcode">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-    </button>
-  </form>
+  <div class="topbar">
+    <form class="search" id="searchForm" method="get" action="">
+      <svg class="search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" name="q" value="<?= e($q) ?>" placeholder="Cari PLU, Barcode, atau Nama Produk..." autofocus autocomplete="off">
+      <button type="button" id="btnScan" title="Scan Barcode" aria-label="Scan Barcode">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+    </form>
+  </div>
+
   <?php if ($q === ''): ?>
-    <p class="hint">Hasil akan tampil setelah melakukan pencarian atau scan barcode.</p>
-  <?php endif; ?>
-
-  <?php if ($error): ?>
+    <p class="hint">Ketik kata kunci atau tekan ikon kamera untuk scan barcode.</p>
+  <?php elseif ($error): ?>
     <div class="error"><?= e($error) ?></div>
+  <?php elseif ($total === 0): ?>
+    <div class="empty">Tidak ada produk yang cocok dengan “<?= e($q) ?>”.</div>
+  <?php else: ?>
+    <div class="meta-bar">
+      <span><?= $total ?> produk ditemukan</span>
+      <span>Hal <?= $page ?>-<?= $totalPages ?></span>
+    </div>
 
-  <?php elseif ($q !== ''): ?>
-    <?php if ($total === 0): ?>
-      <div class="empty">Tidak ada data yang cocok dengan “<?= e($q) ?>”.</div>
-    <?php else: ?>
-      <div class="grid" style="margin-top:24px">
+    <div class="grid">
       <?php foreach ($tampil as $r): ?>
-        <?php 
+        <?php
           $plu         = $r['plu'] ?? '';
           $hargaNormal = (float)($r['harga_normal'] ?? 0);
           $hargaPromo  = isset($r['harga_promo']) ? (float)$r['harga_promo'] : $hargaNormal;
@@ -317,45 +387,47 @@ nav.pager .off{opacity:.4;pointer-events:none}
           $dp          = $r['detail_promosi'] ?? [];
         ?>
         <article class="card">
-          <div class="card-body-row">
-            <div class="card-content">
-              <div class="plu-text"><?= e($plu) ?></div>
-              <h2 class="desk-text"><?= e($r['deskripsi'] ?? '') ?></h2>
-              
-              <div>
-                <div class="price-normal <?= $adaPromo ? 'has-promo' : '' ?>">
-                  Rp <?= rp($hargaNormal) ?>
-                </div>
+          <div class="card-top">
+            <span class="plu"> <?= e($plu) ?></span>
+            <?php if ($adaPromo): ?>
+              <span class="badge-promo">Promo</span>
+            <?php endif; ?>
+          </div>
+
+          <div class="card-main">
+            <div class="card-info">
+              <h2 class="desk"><?= e($r['deskripsi'] ?? '') ?></h2>
+              <div class="price-row">
+                <span class="price-now <?= $adaPromo ? 'is-promo' : '' ?>">
+                  Rp <?= rp($adaPromo ? $hargaPromo : $hargaNormal) ?>
+                </span>
                 <?php if ($adaPromo): ?>
-                  <div class="price-promo">
-                    Rp <?= rp($hargaPromo) ?>
-                  </div>
+                  <span class="price-old">Rp <?= rp($hargaNormal) ?></span>
                 <?php endif; ?>
               </div>
             </div>
 
-            <!-- Gambar Produk (mengikuti PLU secara dinamis dengan referrerpolicy) -->
             <?php if (!empty($plu)): ?>
-              <img src="https://cdn-klik.klikindomaret.com/klik-catalog/product/<?= e($plu) ?>_1.jpg" 
-                   alt="<?= e($r['deskripsi'] ?? '') ?>" 
-                   class="product-img" 
+              <img src="https://cdn-klik.klikindomaret.com/klik-catalog/product/<?= e($plu) ?>_1.jpg"
+                   alt="<?= e($r['deskripsi'] ?? '') ?>"
+                   class="thumb"
                    referrerpolicy="no-referrer"
                    onerror="this.style.display='none'">
             <?php endif; ?>
           </div>
 
           <?php if (!empty($dp)): ?>
-            <div class="promo-box">
-              <div class="promo-title" onclick="togglePromo(this)">
-                <span>Detail Promosi</span>
-                <span>▼</span>
-              </div>
-              <div class="promo-content">
+            <div class="promo-wrap">
+              <button type="button" class="promo-btn" onclick="togglePromo(this)">
+                <span>Detail promosi (<?= count($dp) ?>)</span>
+                <span>▾</span>
+              </button>
+              <div class="promo-list">
                 <?php foreach ($dp as $p): ?>
-                  <div style="text-align: left; margin-bottom: 4px;">
-                    <?= e($p['mekanisme'] ?? '') ?> 
+                  <div class="promo-item">
+                    <?= e($p['mekanisme'] ?? '') ?>
                     <?php if (!empty($p['tanggal_awal']) && !empty($p['tanggal_akhir'])): ?>
-                      <br><small style="color:var(--text-sub);">(<?= e($p['tanggal_awal']) ?> s.d. <?= e($p['tanggal_akhir']) ?>)</small>
+                      <span class="promo-period"><?= e($p['tanggal_awal']) ?> s.d. <?= e($p['tanggal_akhir']) ?></span>
                     <?php endif; ?>
                   </div>
                 <?php endforeach; ?>
@@ -364,9 +436,9 @@ nav.pager .off{opacity:.4;pointer-events:none}
           <?php endif; ?>
         </article>
       <?php endforeach; ?>
-      </div>
+    </div>
 
-      <?php if ($totalPages > 1): ?>
+    <?php if ($totalPages > 1): ?>
       <nav class="pager" aria-label="Navigasi halaman">
         <?php if ($page > 1): ?>
           <a href="<?= e(url(['page' => $page - 1])) ?>">Prev</a>
@@ -374,9 +446,7 @@ nav.pager .off{opacity:.4;pointer-events:none}
           <span class="off">Prev</span>
         <?php endif; ?>
 
-        <span style="border:none; background:none; font-size:14px; color:var(--text-sub); box-shadow:none;">
-          Hal <?= $page ?> dari <?= $totalPages ?>
-        </span>
+        <span class="page-info"> <?= $page ?> - <?= $totalPages ?></span>
 
         <?php if ($page < $totalPages): ?>
           <a href="<?= e(url(['page' => $page + 1])) ?>">Next</a>
@@ -384,76 +454,66 @@ nav.pager .off{opacity:.4;pointer-events:none}
           <span class="off">Next</span>
         <?php endif; ?>
       </nav>
-      <?php endif; ?>
     <?php endif; ?>
   <?php endif; ?>
 </div>
 
-<!-- Modal untuk Scanner Kamera (html5-qrcode) -->
 <div id="scanner-container">
   <div id="reader"></div>
   <button type="button" class="scanner-close" id="btnCloseScanner">Tutup Kamera</button>
 </div>
 
 <script>
-// Fungsi Toggle untuk Collapse/Tampilkan Detail Promosi
-function togglePromo(element) {
-  const content = element.nextElementSibling;
-  content.classList.toggle('show');
-  const arrow = element.querySelector('span:last-child');
-  arrow.textContent = content.classList.contains('show') ? '▲' : '▼';
+function togglePromo(btn) {
+  const list = btn.nextElementSibling;
+  const open = list.classList.toggle('show');
+  btn.lastElementChild.textContent = open ? '▴' : '▾';
 }
 
-// Auto clear kotak pencarian setelah hasil muncul di halaman
-window.addEventListener('DOMContentLoaded', (event) => {
+window.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('searchInput');
   if (searchInput && searchInput.value !== '') {
-    setTimeout(() => {
-      searchInput.value = '';
-    }, 200);
+    setTimeout(() => { searchInput.value = ''; }, 200);
   }
 });
 
-// Integrasi html5-qrcode untuk Scan Barcode via Kamera
 const btnScan = document.getElementById('btnScan');
 const scannerContainer = document.getElementById('scanner-container');
 const btnCloseScanner = document.getElementById('btnCloseScanner');
 let html5QrCode = null;
 
-btnScan.addEventListener('click', function() {
+function getResponsiveQrBox(viewfinderWidth, viewfinderHeight) {
+  const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+  const width = Math.max(180, Math.min(320, Math.floor(minEdge * 0.85)));
+  const height = Math.max(110, Math.min(180, Math.floor(width * 0.56)));
+  return { width, height };
+}
+
+btnScan.addEventListener('click', () => {
   scannerContainer.style.display = 'flex';
-  html5QrCode = new Html5Qrcode("reader");
-  
+  html5QrCode = new Html5Qrcode('reader');
+
   html5QrCode.start(
-    { facingMode: "environment" },
-    {
-      fps: 10,
-      qrbox: { width: 250, height: 150 }
-    },
-    (decodedText, decodedResult) => {
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: getResponsiveQrBox },
+    (decodedText) => {
       html5QrCode.stop().then(() => {
         scannerContainer.style.display = 'none';
         document.getElementById('searchInput').value = decodedText;
         document.getElementById('searchForm').submit();
-      }).catch(err => {
-        console.error("Gagal menghentikan scanner", err);
-      });
+      }).catch(err => console.error('Gagal menghentikan scanner', err));
     },
-    (errorMessage) => {}
+    () => {}
   ).catch(err => {
-    console.error("Gagal memulai kamera:", err);
-    alert("Gagal mengaktifkan kamera. Pastikan izin kamera diberikan.");
+    console.error('Gagal memulai kamera:', err);
+    alert('Gagal mengaktifkan kamera. Pastikan izin kamera diberikan.');
     scannerContainer.style.display = 'none';
   });
 });
 
-btnCloseScanner.addEventListener('click', function() {
+btnCloseScanner.addEventListener('click', () => {
   if (html5QrCode) {
-    html5QrCode.stop().then(() => {
-      scannerContainer.style.display = 'none';
-    }).catch(err => {
-      scannerContainer.style.display = 'none';
-    });
+    html5QrCode.stop().finally(() => { scannerContainer.style.display = 'none'; });
   } else {
     scannerContainer.style.display = 'none';
   }

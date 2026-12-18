@@ -1,7 +1,5 @@
 <?php
-/**
- * POS Kasir Sederhana - Mobile Optimized (Multi-Toko via auth_toko.php)
- */
+
 
 require_once __DIR__ . '/auth_toko.php';
 requireStoreLogin('POS Kasir Manualan');

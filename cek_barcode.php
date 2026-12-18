@@ -1,7 +1,4 @@
 <?php
-/**
- * Pencarian Data Produk
- */
 
 const JSON_FILE = __DIR__ . '/data_barcode.json';
 const PER_PAGE  = 1;
