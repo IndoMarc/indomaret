@@ -55,6 +55,8 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             --accent: #c96442;
             --accent-hover: #b5573a;
             --accent-soft: #f4e9e2;
+            --danger: #d9534f;
+            --danger-soft: rgba(217, 83, 79, 0.12);
             --item-bg: #ffffff;
             --item-hover: #f5f4ee;
             --overlay-bg: rgba(41, 38, 27, 0.42);
@@ -77,6 +79,8 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 --accent: #d97757;
                 --accent-hover: #e48a6b;
                 --accent-soft: #3d332e;
+                --danger: #e57373;
+                --danger-soft: rgba(229, 115, 115, 0.16);
                 --item-bg: #2a2a28;
                 --item-hover: #353532;
                 --overlay-bg: rgba(0, 0, 0, 0.62);
@@ -269,7 +273,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             text-transform: uppercase;
             letter-spacing: 0.4px;
             color: var(--text-sub);
-			text-align: center;
+            text-align: center;
         }
 
         .account-info-value {
@@ -277,7 +281,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             font-weight: 600;
             color: var(--text-main);
             word-break: break-word;
-			text-align: center;
+            text-align: center;
         }
 
         .popover-logout-btn {
@@ -820,6 +824,177 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             color: var(--text-sub);
         }
 
+        /* MODAL KODE AKSES REKAP KAS */
+        .access-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 500;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .access-modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .access-modal {
+            width: 100%;
+            max-width: 410px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            box-shadow: var(--popover-shadow);
+            padding: 20px;
+            transform: translateY(10px) scale(0.98);
+            transition: transform 0.2s ease;
+        }
+
+        .access-modal-backdrop.is-open .access-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .access-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 10px;
+        }
+
+        .access-modal-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .access-modal-title {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .access-modal-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .access-modal-warning {
+            background: var(--danger-soft);
+            border: 1px solid rgba(217, 83, 79, 0.35);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .access-input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .access-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 42px 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-family: inherit;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .access-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .access-toggle-btn {
+            position: absolute;
+            right: 6px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .access-toggle-btn:hover {
+            background: var(--item-hover);
+            color: var(--text-main);
+        }
+
+        .access-error {
+            min-height: 18px;
+            margin-top: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--danger);
+        }
+
+        .access-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .btn-cancel,
+        .btn-submit {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .btn-cancel {
+            border: 1px solid var(--border-strong);
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .btn-cancel:hover {
+            background: var(--item-hover);
+        }
+
+        .btn-submit {
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
         @media (max-width: 600px) {
             .announcement-box {
                 padding: 15px 16px;
@@ -1114,8 +1289,70 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         ></iframe>
     </main>
 
+    <!-- MODAL INPUT KODE AKSES REKAP KAS POS.NET -->
+    <div
+        class="access-modal-backdrop"
+        id="accessModalBackdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="accessModalTitle"
+        aria-describedby="accessModalWarning"
+    >
+        <div class="access-modal" id="accessModal">
+            <div class="access-modal-header">
+                <div class="access-modal-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="access-modal-title" id="accessModalTitle">Kode Akses Diperlukan</div>
+                    <div class="access-modal-subtitle">Rekap Kas POS.Net</div>
+                </div>
+            </div>
+
+            <div class="access-modal-warning" id="accessModalWarning">
+                Harap input kode akses untuk menggunakan menu ini karena bersifat sensitif dan harus sangat hati-hati.
+            </div>
+
+            <form id="accessModalForm" novalidate>
+                <div class="access-input-group">
+                    <input
+                        type="password"
+                        id="accessCodeInput"
+                        class="access-input"
+                        placeholder="Masukkan kode akses"
+                        autocomplete="off"
+                        required
+                    />
+                    <button
+                        type="button"
+                        class="access-toggle-btn"
+                        id="toggleAccessCodeBtn"
+                        aria-label="Tampilkan atau sembunyikan kode akses"
+                    >
+                        <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="access-error" id="accessErrorMsg" role="alert"></div>
+
+                <div class="access-modal-actions">
+                    <button type="button" class="btn-cancel" id="cancelAccessBtn">Batal</button>
+                    <button type="submit" class="btn-submit">Lanjutkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         const ACTIVE_STORE_CODE = <?= json_encode($kode_toko) ?>;
+        const REKAP_KAS_URL = 'rekap_kas.php';
+        const REKAP_KAS_ACCESS_CODE = '@IndomaretMHR';
+
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
@@ -1130,9 +1367,18 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         const menuItems = document.querySelectorAll('.menu-item');
         const logoutBtn = document.getElementById('logoutBtn');
 
+        const accessModalBackdrop = document.getElementById('accessModalBackdrop');
+        const accessModalForm = document.getElementById('accessModalForm');
+        const accessCodeInput = document.getElementById('accessCodeInput');
+        const toggleAccessCodeBtn = document.getElementById('toggleAccessCodeBtn');
+        const cancelAccessBtn = document.getElementById('cancelAccessBtn');
+        const accessErrorMsg = document.getElementById('accessErrorMsg');
+
         const LAST_MENU_STORAGE_KEY = `indomaret_last_opened_menu_${ACTIVE_STORE_CODE || 'default'}_v1`;
 
         let hintDismissed = false;
+        let pendingProtectedMenu = null;
+        let rekapKasUnlocked = false;
 
         function saveLastMenu(state) {
             try {
@@ -1169,6 +1415,29 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             if (isOpen) {
                 setAccountPopoverOpen(false);
                 dismissMenuHint();
+            }
+        }
+
+        function openAccessModal(url, label, shouldSave, fallbackToDashboard = false) {
+            pendingProtectedMenu = { url, label, shouldSave, fallbackToDashboard };
+            accessCodeInput.value = '';
+            accessCodeInput.type = 'password';
+            accessErrorMsg.textContent = '';
+            setAccountPopoverOpen(false);
+            accessModalBackdrop.classList.add('is-open');
+            setTimeout(function () {
+                accessCodeInput.focus();
+            }, 60);
+        }
+
+        function closeAccessModal(runFallback = true) {
+            const shouldFallback = runFallback && pendingProtectedMenu && pendingProtectedMenu.fallbackToDashboard;
+            pendingProtectedMenu = null;
+            accessCodeInput.value = '';
+            accessErrorMsg.textContent = '';
+            accessModalBackdrop.classList.remove('is-open');
+            if (shouldFallback) {
+                openDashboard(false);
             }
         }
 
@@ -1210,7 +1479,12 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             }
         }
 
-        function openMenuByUrl(url, label, shouldSave = true) {
+        function openMenuByUrl(url, label, shouldSave = true, options = {}) {
+            if (url === REKAP_KAS_URL && !rekapKasUnlocked) {
+                openAccessModal(url, label, shouldSave, Boolean(options.fallbackToDashboard));
+                return;
+            }
+
             setActiveMenuItem(function (item) {
                 return item.getAttribute('href') === url;
             });
@@ -1243,11 +1517,52 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
             if (matchedItem && !matchedItem.classList.contains('external-link')) {
                 const label = saved.label || matchedItem.querySelector('span').textContent.trim();
-                openMenuByUrl(saved.url, label, false);
+                openMenuByUrl(saved.url, label, false, { fallbackToDashboard: true });
             } else {
                 openDashboard(false);
             }
         }
+
+        toggleAccessCodeBtn.addEventListener('click', function () {
+            const isPassword = accessCodeInput.type === 'password';
+            accessCodeInput.type = isPassword ? 'text' : 'password';
+            accessCodeInput.focus();
+        });
+
+        cancelAccessBtn.addEventListener('click', function () {
+            closeAccessModal(true);
+        });
+
+        accessModalBackdrop.addEventListener('click', function (e) {
+            if (e.target === accessModalBackdrop) {
+                closeAccessModal(true);
+            }
+        });
+
+        accessModalForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const enteredCode = accessCodeInput.value.trim();
+
+            if (!enteredCode) {
+                accessErrorMsg.textContent = 'Kode akses tidak boleh kosong.';
+                accessCodeInput.focus();
+                return;
+            }
+
+            if (enteredCode !== REKAP_KAS_ACCESS_CODE) {
+                accessErrorMsg.textContent = 'Kode akses salah. Silakan periksa kembali.';
+                accessCodeInput.select();
+                return;
+            }
+
+            rekapKasUnlocked = true;
+            const target = pendingProtectedMenu;
+            closeAccessModal(false);
+
+            if (target) {
+                openMenuByUrl(target.url, target.label, target.shouldSave);
+            }
+        });
 
         window.addEventListener('DOMContentLoaded', function () {
             restoreLastMenu();
@@ -1279,6 +1594,10 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
+                if (accessModalBackdrop.classList.contains('is-open')) {
+                    closeAccessModal(true);
+                    return;
+                }
                 setAccountPopoverOpen(false);
                 setSidebarOpen(false);
             }

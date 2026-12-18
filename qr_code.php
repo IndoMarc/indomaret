@@ -278,6 +278,30 @@
             stroke-linejoin: round;
             flex-shrink: 0;
         }
+
+        /* Info di bawah container */
+        .info-footer {
+            max-width: 600px;
+            margin: 16px auto 0;
+            padding: 14px 16px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .info-footer code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            color: var(--text);
+            background-color: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1px 6px;
+        }
     </style>
 </head>
 <body>
@@ -311,9 +335,21 @@
         </div>
     </div>
 
+    <div id="qr_info_footer" class="info-footer">
+        QR Code-nya juga bisa untuk scan di menu I-Store / I-Delivery POS.Net. Misal qty-nya lebih dari satu, tinggal tambahkan tanda ( <code>:</code> ) setelah PLU.<br>
+        Contoh: aqua gln 3 pcs jadi ketik aja <code>10036631:3</code>
+    </div>
+
     <script>
         let qrList = [];
         let currentQrIndex = 0;
+
+        function setInfoFooterVisible(visible) {
+            const footer = document.getElementById('qr_info_footer');
+            if (footer) {
+                footer.style.display = visible ? 'block' : 'none';
+            }
+        }
 
         function formatCodeText(str) {
             if (str.includes(':')) {
@@ -335,11 +371,13 @@
 
             if (qrList.length === 0) {
                 alert('Silakan masukkan teks terlebih dahulu.');
+                setInfoFooterVisible(true);
                 return;
             }
 
             currentQrIndex = 0;
             qrWrapper.style.display = 'flex';
+            setInfoFooterVisible(false);
             renderCurrentQRCode();
         }
 
@@ -427,11 +465,13 @@
             document.getElementById('qr_pagination_container').innerHTML = '';
             document.getElementById('qr_pagination_container').style.display = 'none';
             document.getElementById('qr_display_wrapper').style.display = 'none';
+            setInfoFooterVisible(true);
             qrList = [];
             currentQrIndex = 0;
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            setInfoFooterVisible(true);
             const qrInput = document.getElementById('qr_text_input');
             if (qrInput) {
                 qrInput.focus();
