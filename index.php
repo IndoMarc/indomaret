@@ -96,14 +96,19 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             padding: 0;
         }
 
+        html,
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background-color: var(--bg-color);
+            width: 100%;
+            max-width: 100vw;
             height: 100vh;
             height: 100dvh;
+            overflow: hidden;
+            overflow-x: clip;
+            overscroll-behavior-x: none;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
             color: var(--text-main);
             -webkit-font-smoothing: antialiased;
-            overflow: hidden;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -123,24 +128,27 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             background-color: var(--bg-color);
             border-bottom: 1px solid var(--border);
             display: grid;
-            grid-template-columns: 48px 1fr 48px;
+            grid-template-columns: 48px minmax(0, 1fr) 48px;
             align-items: center;
             padding: 0 8px;
             gap: 6px;
             z-index: 100;
+            overflow: hidden;
         }
 
-        .header-left {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-        }
-
+        .header-left,
         .header-right {
             position: relative;
             display: flex;
             align-items: center;
+            min-width: 0;
+        }
+
+        .header-left {
+            justify-content: flex-start;
+        }
+
+        .header-right {
             justify-content: flex-end;
         }
 
@@ -156,6 +164,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            flex-shrink: 0;
             transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
         }
 
@@ -193,6 +202,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             overflow: hidden;
             text-overflow: ellipsis;
             padding: 0 4px;
+            min-width: 0;
         }
 
         /* POPUP AKUN ALA GMAIL */
@@ -318,6 +328,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             position: fixed;
             top: 11px;
             left: 88px;
+            max-width: calc(100vw - 104px);
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -333,6 +344,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             opacity: 0;
             transform: translateX(0);
             transition: opacity 0.35s ease, transform 0.35s ease;
+            white-space: nowrap;
         }
 
         .menu-hint-pointer.show {
@@ -383,6 +395,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             z-index: 200;
             transform: translateX(-100%);
             transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+            overflow: hidden;
         }
 
         body.sidebar-open .sidebar {
@@ -404,6 +417,9 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             font-size: 18px;
             font-weight: 600;
             color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sidebar-close-btn {
@@ -417,6 +433,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            flex-shrink: 0;
             transition: background 0.18s ease, color 0.18s ease;
         }
 
@@ -428,6 +445,8 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         .sidebar-body {
             flex: 1;
             overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
             padding: 12px 12px 16px 12px;
         }
 
@@ -436,17 +455,18 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             display: flex;
             flex-direction: column;
             gap: 5px;
+            min-width: 0;
         }
 
         .menu-group-label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 11px;
+            gap: 6px;
+            font-size: 10px;
             font-weight: 700;
             color: var(--text-sub);
             letter-spacing: 0.4px;
-            padding: 8px 4px 2px 4px;
+            padding: 9px 4px 2px 4px;
             user-select: none;
         }
 
@@ -470,16 +490,17 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             text-decoration: none;
             background: var(--item-bg);
             color: var(--text-main);
-            padding: 9.5px 12px;
+            padding: 10.5px 12px;
             border-radius: 8px;
             font-size: 13.5px;
             font-weight: 500;
             line-height: 1.35;
             border: 1px solid var(--border);
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-            transition: all 0.18s ease;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
             position: relative;
             cursor: pointer;
+            min-width: 0;
         }
 
         .menu-icon {
@@ -493,6 +514,10 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         .menu-item span {
             flex: 1;
             text-align: left;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .menu-item .arrow {
@@ -501,13 +526,12 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             height: 14px;
             color: var(--text-sub);
             opacity: 0.5;
-            transition: all 0.18s ease;
+            transition: color 0.18s ease, opacity 0.18s ease;
         }
 
         .menu-item:hover {
             background: var(--item-hover);
             border-color: var(--border-strong);
-            transform: translateX(2px);
         }
 
         .menu-item:hover .menu-icon,
@@ -540,10 +564,6 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             opacity: 1;
         }
 
-        .menu-item:active {
-            transform: scale(0.99);
-        }
-
         .menu-item:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 2px;
@@ -567,8 +587,10 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             left: 0;
             right: 0;
             bottom: 0;
+            width: 100%;
             background-color: var(--bg-color);
             overflow: hidden;
+            overscroll-behavior-x: none;
         }
 
         .content-frame {
@@ -584,12 +606,16 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             display: none;
         }
 
-        /* DESAIN BERANDA */
+        /* DESAIN BERANDA (RAPI, RINGKAS, TANPA GESER SAMPING) */
         .dashboard-view {
             width: 100%;
+            max-width: 100%;
             height: 100%;
             overflow-y: auto;
-            padding: 24px 20px;
+            overflow-x: clip;
+            overscroll-behavior-x: none;
+            touch-action: pan-y;
+            padding: 14px 16px 22px;
             display: flex;
             justify-content: center;
             position: relative;
@@ -598,20 +624,21 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         .dashboard-container {
             width: 100%;
             max-width: 840px;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 14px;
             z-index: 2;
         }
 
         .bg-glow {
             position: absolute;
-            width: 350px;
-            height: 350px;
+            width: 280px;
+            height: 280px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(201, 100, 66, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
-            top: -50px;
-            right: -50px;
+            top: -80px;
+            right: -80px;
             pointer-events: none;
             animation: pulseGlow 8s ease-in-out infinite alternate;
             z-index: 1;
@@ -619,16 +646,18 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
         @keyframes pulseGlow {
             0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
-            100% { transform: scale(1.2) translate(-20px, 20px); opacity: 1; }
+            100% { transform: scale(1.12) translate(-12px, 12px); opacity: 0.95; }
         }
 
         .announcement-box {
+            width: 100%;
+            min-width: 0;
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 18px 20px;
+            padding: 14px 16px;
             box-shadow: var(--shadow);
-            animation: fadeInSlideUp 0.65s ease-out;
+            animation: fadeInSlideUp 0.55s ease-out;
         }
 
         .announcement-header {
@@ -636,23 +665,34 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 14px;
-            padding-bottom: 12px;
+            margin-bottom: 11px;
+            padding-bottom: 9px;
             border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
         }
 
         .announcement-badge {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             background: var(--accent-soft);
             color: var(--accent);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             letter-spacing: 0.5px;
             text-transform: uppercase;
-            padding: 5px 11px;
+            padding: 4px 10px;
             border-radius: 999px;
+        }
+
+        .announcement-store {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-sub);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .badge-dot {
@@ -672,20 +712,22 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 7px;
+            min-width: 0;
         }
 
         .info-row {
             display: flex;
             align-items: flex-start;
-            gap: 12px;
+            gap: 10px;
             background: var(--bg-color);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 12px 14px;
-            font-size: 13px;
-            line-height: 1.55;
+            padding: 9px 12px;
+            font-size: 12.2px;
+            line-height: 1.48;
             color: var(--text-main);
+            min-width: 0;
             transition: border-color 0.18s ease;
         }
 
@@ -695,15 +737,18 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
         .info-row-bullet {
             flex-shrink: 0;
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: var(--accent);
-            margin-top: 7px;
+            margin-top: 6px;
         }
 
         .info-row-text {
             flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .info-row-text strong {
@@ -712,16 +757,18 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         }
 
         .quick-access-section {
-            animation: fadeInSlideUp 0.8s ease-out;
+            width: 100%;
+            min-width: 0;
+            animation: fadeInSlideUp 0.7s ease-out;
         }
 
         .section-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: var(--text-sub);
             text-transform: uppercase;
-            margin-bottom: 10px;
-            letter-spacing: 0.5px;
+            margin-bottom: 9px;
+            letter-spacing: 0.6px;
             text-align: center;
         }
 
@@ -729,34 +776,44 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         .quick-access-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            gap: 10px;
+            width: 100%;
         }
 
         .quick-card {
+            width: 100%;
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 14px 16px;
+            padding: 12px 13px;
             display: flex;
             align-items: center;
-            gap: 12px;
-            text-decoration: none;
+            gap: 10px;
+            text-align: left;
             color: var(--text-main);
             box-shadow: var(--shadow);
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
             cursor: pointer;
             min-width: 0;
+            overflow: hidden;
+            font-family: inherit;
         }
 
         .quick-card:hover {
-            transform: translateY(-2px);
+            transform: translateY(-1px);
             border-color: var(--accent);
+            background: var(--item-hover);
+        }
+
+        .quick-card:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
         .quick-card-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
             background: var(--accent-soft);
             color: var(--accent);
             display: flex;
@@ -766,15 +823,21 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         }
 
         .quick-card-title {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             line-height: 1.3;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
         }
 
         @keyframes fadeInSlideUp {
             from {
                 opacity: 0;
-                transform: translateY(15px);
+                transform: translateY(12px);
             }
             to {
                 opacity: 1;
@@ -796,7 +859,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: all 0.2s ease;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
         }
 
         .iframe-loading.active {
@@ -996,13 +1059,27 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         }
 
         @media (max-width: 600px) {
+            .dashboard-view {
+                padding: 10px 12px 18px;
+            }
+
+            .dashboard-container {
+                gap: 12px;
+            }
+
             .announcement-box {
-                padding: 15px 16px;
+                padding: 12px;
+                border-radius: 12px;
+            }
+
+            .info-list {
+                gap: 6px;
             }
 
             .info-row {
-                padding: 10px 12px;
-                font-size: 12.5px;
+                padding: 8px 10px;
+                font-size: 12px;
+                line-height: 1.42;
             }
 
             .quick-access-grid {
@@ -1011,12 +1088,18 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             }
 
             .quick-card {
-                padding: 12px;
+                padding: 15px;
                 gap: 10px;
+                border-radius: 10px;
+            }
+
+            .quick-card-icon {
+                width: 30px;
+                height: 30px;
             }
 
             .quick-card-title {
-                font-size: 12.5px;
+                font-size: 12px;
             }
         }
     </style>
@@ -1185,8 +1268,13 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
 
-                
-                
+                <div class="menu-group-label">Lainnya</div>
+
+                <a href="tutorial.php" target="contentFrame" class="menu-item">
+                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    <span>Video Tutorial</span>
+                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                </a>
             </nav>
         </div>
 
@@ -1204,6 +1292,9 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                         <span class="announcement-badge">
                             <span class="badge-dot"></span> Informasi Apps
                         </span>
+                        <?php if ($toko_label !== ''): ?>
+                            <span class="announcement-store"><?= htmlspecialchars($toko_label) ?></span>
+                        <?php endif; ?>
                     </div>
 
                     <ul class="info-list" id="announcementText">
@@ -1213,17 +1304,32 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                                 Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan data harga produk dari toko <strong>SDS</strong>, dan menu <strong>Cek Barcode PLU</strong> dari toko <strong>SDN</strong>.
                             </div>
                         </li>
-                        
+
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Download data stok di menu <strong>Stock Opname</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>. jika tidak ada Wi-Fi Doogle, gunakan <strong>email toko</strong> untuk mengirim data stoknya.
+                                Download data stok di menu <strong>Stock Opname</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>. Jika tidak ada Wi-Fi Doogle, gunakan <strong>email toko</strong> untuk mengirim data stoknya.
                             </div>
                         </li>
+
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
                                 Gunakan <strong>email toko</strong> untuk mengirim data kas pada menu <strong>Rekap Kas POS.Net</strong>.
+                            </div>
+                        </li>
+
+                        <li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Menu <strong>Laporan Sales Harian</strong> agar growth-nya terisi pastikan <strong>bulan lalu</strong> diisi terlebih dahulu.
+                            </div>
+                        </li>
+
+                        <li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Menu <strong>Laporan Sales Paling Murah</strong> setiap <strong>hari Kamis</strong> hapus data terlebih dahulu untuk input item promo yang terbaru.
                             </div>
                         </li>
                     </ul>
@@ -1232,33 +1338,33 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 <div class="quick-access-section">
                     <div class="section-title">- Menu Pilihan -</div>
                     <div class="quick-access-grid">
-                        <div class="quick-card" onclick="openMenuByUrl('qr_code.php', 'Buat QR Code')">
+                        <button type="button" class="quick-card" onclick="openMenuByUrl('qr_code.php', 'Buat QR Code')">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3"/></svg>
                             </div>
                             <div class="quick-card-title">Buat QR Code</div>
-                        </div>
+                        </button>
 
-                        <div class="quick-card" onclick="openMenuByUrl('stock_opname.php', 'Stock Opname')">
+                        <button type="button" class="quick-card" onclick="openMenuByUrl('stock_opname.php', 'Stock Opname')">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
                             </div>
                             <div class="quick-card-title">Stock Opname</div>
-                        </div>
+                        </button>
 
-                        <div class="quick-card" onclick="openMenuByUrl('sales_harian.php', 'Laporan Sales Harian')">
+                        <button type="button" class="quick-card" onclick="openMenuByUrl('sales_harian.php', 'Laporan Sales Harian')">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
                             </div>
                             <div class="quick-card-title">Laporan Sales Harian</div>
-                        </div>
+                        </button>
 
-                        <div class="quick-card" onclick="openMenuByUrl('sales_palmur.php', 'Laporan Paling Murah')">
+                        <button type="button" class="quick-card" onclick="openMenuByUrl('sales_palmur.php', 'Laporan Paling Murah')">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="15" x2="15" y2="9"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>
                             </div>
                             <div class="quick-card-title">Laporan Paling Murah</div>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1303,7 +1409,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             </div>
 
             <div class="access-modal-warning" id="accessModalWarning">
-                Harap input kode akses untuk menggunakan menu ini karena bersifat sensitif dan harus sangat hati-hati.
+                Harap input kode akses untuk menggunakan menu ini !
             </div>
 
             <form id="accessModalForm" novalidate>

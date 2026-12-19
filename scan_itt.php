@@ -620,7 +620,7 @@ nav.side-pager span.page-info {
     <!-- Tombol Reset di Kiri, Cari di Kanan -->
     <div class="btn-row">
       <a href="?" class="btn-reset">Reset</a>
-      <button type="submit" class="btn-submit">Cari</button>
+      <button type="submit" class="btn-submit">Tampilkan</button>
     </div>
   </form>
   
