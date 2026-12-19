@@ -625,7 +625,7 @@ nav.side-pager span.page-info {
   </form>
   
   <?php if (!$is_searched): ?>
-    <p class="hint">Silakan masukkan kata kunci pencarian atau pilih filter di atas lalu klik <b>Cari</b>.</p>
+    <p class="hint">Silakan masukkan kata kunci pencarian atau pilih filter di atas lalu klik <b>Tampilkan</b>.</p>
   <?php endif; ?>
 
   <?php if ($error): ?>

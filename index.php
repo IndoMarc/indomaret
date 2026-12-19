@@ -1099,7 +1099,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             }
 
             .quick-card {
-                padding: 15px;
+                padding: 13px;
                 gap: 10px;
                 border-radius: 10px;
             }
@@ -1343,6 +1343,13 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
                                 Menu <strong>Laporan Sales Paling Murah</strong> setiap <strong>hari Kamis</strong> hapus data terlebih dahulu untuk input item promo yang terbaru.
+                            </div>
+                        </li>
+						
+						<li class="info-row">
+                            <span class="info-row-bullet" aria-hidden="true"></span>
+                            <div class="info-row-text">
+                                Menu <strong>Rekap Kas POS.Net</strong> dan <strong>Stock Opname</strong> dikunci karena memerlukan app tambahan untuk menggunakannya.
                             </div>
                         </li>
                     </ul>
