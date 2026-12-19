@@ -14,11 +14,14 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
         setcookie(
             session_name(),
             '',
-            time() - 42000,
-            $params['path'],
-            $params['domain'],
-            $params['secure'],
-            $params['httponly']
+            [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'] ?: '/',
+                'domain'   => $params['domain'] ?? '',
+                'secure'   => (bool) ($params['secure'] ?? false),
+                'httponly' => (bool) ($params['httponly'] ?? true),
+                'samesite' => $params['samesite'] ?? 'Lax',
+            ]
         );
     }
 
@@ -486,7 +489,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             text-decoration: none;
             background: var(--item-bg);
             color: var(--text-main);
@@ -518,6 +521,14 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .menu-lock-icon {
+            flex-shrink: 0;
+            width: 14px;
+            height: 14px;
+            color: var(--accent);
+            opacity: 0.9;
         }
 
         .menu-item .arrow {
@@ -887,7 +898,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             color: var(--text-sub);
         }
 
-        /* MODAL KODE AKSES REKAP KAS */
+        /* MODAL KODE AKSES MENU TERKUNCI */
         .access-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -1242,6 +1253,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 <a href="rekap_kas.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
                     <span>Rekap Kas POS.Net</span>
+                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
 
@@ -1250,6 +1262,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 <a href="stock_opname.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
                     <span>Stock Opname</span>
+                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
                 <a href="pos_manualan.php" target="contentFrame" class="menu-item">
@@ -1385,7 +1398,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         ></iframe>
     </main>
 
-    <!-- MODAL INPUT KODE AKSES REKAP KAS POS.NET -->
+    <!-- MODAL INPUT KODE AKSES MENU TERKUNCI -->
     <div
         class="access-modal-backdrop"
         id="accessModalBackdrop"
@@ -1404,7 +1417,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 </div>
                 <div>
                     <div class="access-modal-title" id="accessModalTitle">Kode Akses Diperlukan</div>
-                    <div class="access-modal-subtitle">Rekap Kas POS.Net</div>
+                    <div class="access-modal-subtitle" id="accessModalSubtitle">Rekap Kas POS.Net</div>
                 </div>
             </div>
 
@@ -1446,8 +1459,16 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
     <script>
         const ACTIVE_STORE_CODE = <?= json_encode($kode_toko) ?>;
-        const REKAP_KAS_URL = 'rekap_kas.php';
-        const REKAP_KAS_ACCESS_CODE = '@IndomaretMHR';
+        const PROTECTED_MENUS = {
+            'rekap_kas.php': {
+                label: 'Rekap Kas POS.Net',
+                code: '@IndomaretMHR'
+            },
+            'stock_opname.php': {
+                label: 'Stock Opname',
+                code: '@IndomaretMHR'
+            }
+        };
 
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
@@ -1464,6 +1485,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         const logoutBtn = document.getElementById('logoutBtn');
 
         const accessModalBackdrop = document.getElementById('accessModalBackdrop');
+        const accessModalSubtitle = document.getElementById('accessModalSubtitle');
         const accessModalForm = document.getElementById('accessModalForm');
         const accessCodeInput = document.getElementById('accessCodeInput');
         const toggleAccessCodeBtn = document.getElementById('toggleAccessCodeBtn');
@@ -1471,10 +1493,29 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         const accessErrorMsg = document.getElementById('accessErrorMsg');
 
         const LAST_MENU_STORAGE_KEY = `indomaret_last_opened_menu_${ACTIVE_STORE_CODE || 'default'}_v1`;
+        const UNLOCK_STORAGE_KEY = `indomaret_unlocked_menus_${ACTIVE_STORE_CODE || 'default'}_v1`;
 
         let hintDismissed = false;
         let pendingProtectedMenu = null;
-        let rekapKasUnlocked = false;
+        let unlockedMenus = loadUnlockedMenus();
+
+        function loadUnlockedMenus() {
+            try {
+                const raw = sessionStorage.getItem(UNLOCK_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function markMenuUnlocked(url) {
+            unlockedMenus[url] = true;
+            try {
+                sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(unlockedMenus));
+            } catch (err) {
+                // Abaikan jika storage penuh atau diblokir browser
+            }
+        }
 
         function saveLastMenu(state) {
             try {
@@ -1516,6 +1557,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
         function openAccessModal(url, label, shouldSave, fallbackToDashboard = false) {
             pendingProtectedMenu = { url, label, shouldSave, fallbackToDashboard };
+            accessModalSubtitle.textContent = label;
             accessCodeInput.value = '';
             accessCodeInput.type = 'password';
             accessErrorMsg.textContent = '';
@@ -1576,8 +1618,14 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         }
 
         function openMenuByUrl(url, label, shouldSave = true, options = {}) {
-            if (url === REKAP_KAS_URL && !rekapKasUnlocked) {
-                openAccessModal(url, label, shouldSave, Boolean(options.fallbackToDashboard));
+            const protectedCfg = PROTECTED_MENUS[url];
+            if (protectedCfg && !unlockedMenus[url]) {
+                openAccessModal(
+                    url,
+                    protectedCfg.label || label,
+                    shouldSave,
+                    Boolean(options.fallbackToDashboard)
+                );
                 return;
             }
 
@@ -1645,14 +1693,20 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 return;
             }
 
-            if (enteredCode !== REKAP_KAS_ACCESS_CODE) {
+            const target = pendingProtectedMenu;
+            const expectedCode = target && PROTECTED_MENUS[target.url]
+                ? PROTECTED_MENUS[target.url].code
+                : '@IndomaretMHR';
+
+            if (enteredCode !== expectedCode) {
                 accessErrorMsg.textContent = 'Kode akses salah. Silakan periksa kembali.';
                 accessCodeInput.select();
                 return;
             }
 
-            rekapKasUnlocked = true;
-            const target = pendingProtectedMenu;
+            if (target) {
+                markMenuUnlocked(target.url);
+            }
             closeAccessModal(false);
 
             if (target) {
