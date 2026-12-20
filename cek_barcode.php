@@ -530,7 +530,7 @@ nav.side-pager span.page-info {
 <body>
 <div class="wrap">
   <form class="search-form" method="get" action="">
-    <textarea class="search-input" name="q" placeholder="Ketik PLU, atau Nama Produk ( Dipisah spasi atau enter )..." autofocus><?= e($q) ?></textarea>
+    <textarea class="search-input" name="q" placeholder="Ketik PLU disini ( Dipisah spasi atau enter )..." autofocus><?= e($q) ?></textarea>
 
     <div class="btn-row">
       <a href="?" class="btn-reset">Reset</a>

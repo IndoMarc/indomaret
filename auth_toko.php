@@ -1,9 +1,4 @@
 <?php
-/**
- * Sistem Login & Registrasi Toko Terpisah
- * - Daftar: Input Kode Toko & Nama Toko -> Beri pesan berhasil lalu arahkan ke tab Masuk
- * - Masuk: Cukup Input Kode Toko
- */
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

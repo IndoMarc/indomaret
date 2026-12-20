@@ -1228,7 +1228,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
 
-                <div class="menu-group-label">Without Database</div>
+                <div class="menu-group-label">Menu Bebas Akses</div>
 
                 <a href="cek_harga.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -1250,21 +1250,6 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                     <span>Buat QR Code</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
-                <a href="rekap_kas.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-                    <span>Rekap Kas POS.Net</span>
-                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
-
-                <div class="menu-group-label">With Database</div>
-
-                <a href="stock_opname.php" target="contentFrame" class="menu-item">
-                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-                    <span>Stock Opname</span>
-                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
-                </a>
                 <a href="pos_manualan.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
                     <span>POS Kasir Manualan</span>
@@ -1281,9 +1266,30 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
                 </a>
 
-                <div class="menu-group-label">Lainnya</div>
+                <div class="menu-group-label">Menu Akses Terbatas</div>
 
-                <a href="tutorial.php" target="contentFrame" class="menu-item">
+                <a href="stock_opname_v1.php" target="contentFrame" class="menu-item">
+                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+                    <span>Stock Opname V1</span>
+                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                </a>
+                <a href="stock_opname_v2.php" target="contentFrame" class="menu-item">
+                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+                    <span>Stock Opname V2</span>
+                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                </a>
+                <a href="rekap_kas.php" target="contentFrame" class="menu-item">
+                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                    <span>Rekap Kas POS.Net</span>
+                    <svg class="menu-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Terkunci"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+                </a>
+
+                <div style="display: none;" class="menu-group-label">Lainnya</div>
+
+                <a style="display: none;" href="tutorial.php" target="contentFrame" class="menu-item">
                     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
                     <span>Video Tutorial</span>
                     <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
@@ -1314,21 +1320,14 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan data harga produk dari toko <strong>SDS</strong>, dan menu <strong>Cek Barcode PLU</strong> dari toko <strong>SDN</strong>.
+                                Menu <strong>Cek Harga Produk</strong>, <strong>Scan ITT PJR</strong>, dan <strong>POS Kasir Manualan</strong> menggunakan <strong>Data Produk</strong> dari toko <strong>SDS</strong>, dan menu <strong>Cek Barcode PLU</strong> dari toko <strong>SDN</strong>.
                             </div>
-                        </li>
+                        </li>                   
 
                         <li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Download data stok di menu <strong>Stock Opname</strong> hanya bisa diakses dengan <strong>Wi-Fi Doogle</strong>. Jika tidak ada Wi-Fi Doogle, gunakan <strong>email toko</strong> untuk mengirim data stoknya.
-                            </div>
-                        </li>
-
-                        <li class="info-row">
-                            <span class="info-row-bullet" aria-hidden="true"></span>
-                            <div class="info-row-text">
-                                Gunakan <strong>email toko</strong> untuk mengirim data kas pada menu <strong>Rekap Kas POS.Net</strong>.
+                                Gunakan <strong>EMAIL TOKO</strong> untuk mengirim <strong>Data Kas</strong> untuk di unggah ke menu <strong>Rekap Kas POS.Net</strong> dan <strong>Data Stok</strong> untuk di unggah ke menu <strong>Stock Opname</strong>.
                             </div>
                         </li>
 
@@ -1349,27 +1348,27 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 						<li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Menu <strong>Rekap Kas POS.Net</strong> dan <strong>Stock Opname</strong> dikunci karena memerlukan app tambahan untuk menggunakannya.
+                                Semua <strong>Menu Premium</strong> (<strong>Stock Opname V1</strong>, <strong>Stock Opname V2</strong>, dan <strong>Rekap Kas POS.Net</strong>) dikunci dan memerlukan kode akses untuk menggunakannya.
                             </div>
                         </li>
                     </ul>
                 </div>
 
                 <div class="quick-access-section">
-                    <div class="section-title">- Menu Pilihan -</div>
+                    <div class="section-title">- Shortcut Menu -</div>
                     <div class="quick-access-grid">
+                        <button type="button" class="quick-card" onclick="openMenuByUrl('cek_harga.php', 'Cek Harga Produk')">
+                            <div class="quick-card-icon">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                            </div>
+                            <div class="quick-card-title">Cek Harga Produk</div>
+                        </button>
+
                         <button type="button" class="quick-card" onclick="openMenuByUrl('qr_code.php', 'Buat QR Code')">
                             <div class="quick-card-icon">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3"/></svg>
                             </div>
                             <div class="quick-card-title">Buat QR Code</div>
-                        </button>
-
-                        <button type="button" class="quick-card" onclick="openMenuByUrl('stock_opname.php', 'Stock Opname')">
-                            <div class="quick-card-icon">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><polyline points="9 12 11 14 15 10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-                            </div>
-                            <div class="quick-card-title">Stock Opname</div>
                         </button>
 
                         <button type="button" class="quick-card" onclick="openMenuByUrl('sales_harian.php', 'Laporan Sales Harian')">
@@ -1424,7 +1423,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 </div>
                 <div>
                     <div class="access-modal-title" id="accessModalTitle">Kode Akses Diperlukan</div>
-                    <div class="access-modal-subtitle" id="accessModalSubtitle">Rekap Kas POS.Net</div>
+                    <div class="access-modal-subtitle" id="accessModalSubtitle">Menu Premium</div>
                 </div>
             </div>
 
@@ -1467,13 +1466,17 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
     <script>
         const ACTIVE_STORE_CODE = <?= json_encode($kode_toko) ?>;
         const PROTECTED_MENUS = {
+            'stock_opname_v1.php': {
+                label: 'Stock Opname V1',
+                code: '@IndomaretApps'
+            },
+            'stock_opname_v2.php': {
+                label: 'Stock Opname V2',
+                code: '@IndomaretApps'
+            },
             'rekap_kas.php': {
                 label: 'Rekap Kas POS.Net',
-                code: '@IndomaretMHR'
-            },
-            'stock_opname.php': {
-                label: 'Stock Opname',
-                code: '@IndomaretMHR'
+                code: '@IndomaretApps'
             }
         };
 
@@ -1500,25 +1503,24 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         const accessErrorMsg = document.getElementById('accessErrorMsg');
 
         const LAST_MENU_STORAGE_KEY = `indomaret_last_opened_menu_${ACTIVE_STORE_CODE || 'default'}_v1`;
-        const UNLOCK_STORAGE_KEY = `indomaret_unlocked_menus_${ACTIVE_STORE_CODE || 'default'}_v1`;
+        const UNLOCK_STORAGE_KEY = `indomaret_premium_unlocked_${ACTIVE_STORE_CODE || 'default'}_v1`;
 
         let hintDismissed = false;
         let pendingProtectedMenu = null;
-        let unlockedMenus = loadUnlockedMenus();
+        let isPremiumUnlocked = loadPremiumUnlocked();
 
-        function loadUnlockedMenus() {
+        function loadPremiumUnlocked() {
             try {
-                const raw = sessionStorage.getItem(UNLOCK_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : {};
+                return sessionStorage.getItem(UNLOCK_STORAGE_KEY) === 'true';
             } catch (err) {
-                return {};
+                return false;
             }
         }
 
-        function markMenuUnlocked(url) {
-            unlockedMenus[url] = true;
+        function markPremiumUnlocked() {
+            isPremiumUnlocked = true;
             try {
-                sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(unlockedMenus));
+                sessionStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
             } catch (err) {
                 // Abaikan jika storage penuh atau diblokir browser
             }
@@ -1626,7 +1628,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 
         function openMenuByUrl(url, label, shouldSave = true, options = {}) {
             const protectedCfg = PROTECTED_MENUS[url];
-            if (protectedCfg && !unlockedMenus[url]) {
+            if (protectedCfg && !isPremiumUnlocked) {
                 openAccessModal(
                     url,
                     protectedCfg.label || label,
@@ -1703,7 +1705,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             const target = pendingProtectedMenu;
             const expectedCode = target && PROTECTED_MENUS[target.url]
                 ? PROTECTED_MENUS[target.url].code
-                : '@IndomaretMHR';
+                : '@IndomaretApps';
 
             if (enteredCode !== expectedCode) {
                 accessErrorMsg.textContent = 'Kode akses salah. Silakan periksa kembali.';
@@ -1711,9 +1713,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 return;
             }
 
-            if (target) {
-                markMenuUnlocked(target.url);
-            }
+            markPremiumUnlocked();
             closeAccessModal(false);
 
             if (target) {

@@ -23,7 +23,9 @@
             --item-hover: #f5f4ee;
             --overlay-bg: rgba(41, 38, 27, 0.48);
             --shadow: 0 2px 8px rgba(41, 38, 27, 0.05), 0 8px 24px rgba(41, 38, 27, 0.04);
-            --nav-height: 50px;
+            --nav-height: 54px;
+            --success-bg: #edf6f0;
+            --success-text: #256d45;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -42,6 +44,8 @@
                 --item-hover: #353532;
                 --overlay-bg: rgba(0, 0, 0, 0.65);
                 --shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.2);
+                --success-bg: #1e3326;
+                --success-text: #7fd4a3;
             }
         }
 
@@ -70,6 +74,28 @@
             margin: 0 auto;
         }
 
+        .tab-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .tab-header p {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
         /* Tab Content */
         .tab-content {
             display: none;
@@ -85,15 +111,20 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Upload Box Tunggal per Menu */
+        /* Upload Grid di Tab 1 */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
         .upload-box {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-bottom: 14px;
             background: var(--bg-color);
-            padding: 12px 14px;
-            border-radius: 10px;
+            padding: 14px;
+            border-radius: 12px;
             border: 1px dashed var(--border-strong);
         }
 
@@ -128,6 +159,22 @@
 
         .upload-box input[type="file"]::file-selector-button:hover {
             background-color: var(--accent-hover);
+        }
+
+        .upload-status {
+            font-size: 12px;
+            color: var(--text-sub);
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+        }
+
+        .upload-status.loaded {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: transparent;
+            font-weight: 600;
         }
 
         /* Controls / Filter Shift */
@@ -168,7 +215,7 @@
 
         /* Table Responsive */
         .table-wrapper {
-            max-height: 150px;
+            max-height: 190px;
             overflow: auto;
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -308,7 +355,7 @@
             font-weight: 700;
         }
 
-        /* Bottom Navigation Bar (Selaras dengan Sidebar/Header index.php) */
+        /* Bottom Navigation Bar */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -332,16 +379,17 @@
             gap: 3px;
             color: var(--text-sub);
             font-family: inherit;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 600;
             cursor: pointer;
             position: relative;
             transition: all 0.18s ease;
+            padding: 4px;
         }
 
         .nav-item svg {
-            width: 20px;
-            height: 20px;
+            width: 19px;
+            height: 19px;
             stroke: currentColor;
             fill: none;
             stroke-width: 1.8;
@@ -463,6 +511,9 @@
             .container {
                 padding: 14px;
             }
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
             .input-row {
                 grid-template-columns: 1fr;
             }
@@ -486,11 +537,36 @@
 <body>
 
 <div class="container">
-    <!-- TAB 1: REKAP KAS INDUK -->
-    <div id="tab-induk" class="tab-content active">
-        <div class="upload-box">
-            <label for="logFile-induk">Unggah File Data kas Induk</label>
-            <input type="file" id="logFile-induk" accept=".txt,.log" onchange="handleLogUpload(event, 'induk')">
+    <!-- TAB 1: UNGGAH DATA KAS -->
+    <div id="tab-unggah" class="tab-content active">
+        <div class="tab-header">
+            <div>
+                <h2>Unggah Data Kas</h2>
+            </div>
+        </div>
+
+        <div class="upload-grid">
+            <div class="upload-box">
+                <label for="logFile-induk">Unggah File Data Kas Induk</label>
+                <input type="file" id="logFile-induk" accept=".txt,.log" onchange="handleLogUpload(event, 'induk')">
+                <div id="status-induk" class="upload-status">Belum ada file Kas Induk diunggah</div>
+            </div>
+
+            <div class="upload-box">
+                <label for="logFile-anak">Unggah File Data Kas Anak</label>
+                <input type="file" id="logFile-anak" accept=".txt,.log" onchange="handleLogUpload(event, 'anak')">
+                <div id="status-anak" class="upload-status">Belum ada file Kas Anak diunggah</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: REKAP KAS INDUK -->
+    <div id="tab-induk" class="tab-content">
+        <div class="tab-header">
+            <div>
+                <h2>Rekap Kas Induk</h2>
+                <p id="meta-induk">Belum ada data log Kas Induk</p>
+            </div>
         </div>
 
         <div class="controls">
@@ -514,7 +590,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td colspan="7" class="empty-state">Silakan unggah file Log Kas Induk terlebih dahulu</td></tr>
+                    <tr><td colspan="7" class="empty-state">Silakan unggah file Log Kas Induk di tab Unggah Data Kas</td></tr>
                 </tbody>
             </table>
         </div>
@@ -542,11 +618,13 @@
         </div>
     </div>
 
-    <!-- TAB 2: REKAP KAS ANAK -->
+    <!-- TAB 3: REKAP KAS ANAK -->
     <div id="tab-anak" class="tab-content">
-        <div class="upload-box">
-            <label for="logFile-anak">Unggah File Data Kas Anak</label>
-            <input type="file" id="logFile-anak" accept=".txt,.log" onchange="handleLogUpload(event, 'anak')">
+        <div class="tab-header">
+            <div>
+                <h2>Rekap Kas Anak</h2>
+                <p id="meta-anak">Belum ada data log Kas Anak</p>
+            </div>
         </div>
 
         <div class="controls">
@@ -570,7 +648,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td colspan="7" class="empty-state">Silakan unggah file Log Kas Anak terlebih dahulu</td></tr>
+                    <tr><td colspan="7" class="empty-state">Silakan unggah file Log Kas Anak di tab Unggah Data Kas</td></tr>
                 </tbody>
             </table>
         </div>
@@ -599,13 +677,17 @@
     </div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- BOTTOM NAVIGATION (3 TAB) -->
 <nav class="bottom-nav">
-    <button type="button" class="nav-item active" onclick="switchTab('induk', this)">
+    <button type="button" class="nav-item active" data-tab="unggah" onclick="switchTab('unggah', this)">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Unggah Data Kas</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="induk" onclick="switchTab('induk', this)">
         <svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
         <span>Rekap Kas Induk</span>
     </button>
-    <button type="button" class="nav-item" onclick="switchTab('anak', this)">
+    <button type="button" class="nav-item" data-tab="anak" onclick="switchTab('anak', this)">
         <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
         <span>Rekap Kas Anak</span>
     </button>
@@ -624,8 +706,8 @@
 
 <script>
     const state = {
-        induk: { allData: [], rawNetCash: 0 },
-        anak: { allData: [], rawNetCash: 0 }
+        induk: { allData: [], rawNetCash: 0, fileName: '' },
+        anak: { allData: [], rawNetCash: 0, fileName: '' }
     };
 
     const formatIDR = (val) => "Rp " + Math.round(val || 0).toLocaleString('id-ID');
@@ -633,9 +715,9 @@
     function switchTab(tabName, btnElement) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-        
+
         document.getElementById(`tab-${tabName}`).classList.add('active');
-        btnElement.classList.add('active');
+        if (btnElement) btnElement.classList.add('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -645,11 +727,30 @@
 
         const reader = new FileReader();
         reader.onload = function(e) {
+            state[type].fileName = file.name;
             parseLog(e.target.result, type);
             updateShiftDropdown(type);
             renderTable(type, 'all');
+            updateUploadStatus(type);
         };
         reader.readAsText(file);
+    }
+
+    function updateUploadStatus(type) {
+        const count = state[type].allData.length;
+        const labelType = type === 'induk' ? 'Kas Induk' : 'Kas Anak';
+        const statusEl = document.getElementById(`status-${type}`);
+        const metaEl = document.getElementById(`meta-${type}`);
+
+        if (state[type].fileName) {
+            statusEl.textContent = `${state[type].fileName} (${count} transaksi)`;
+            statusEl.classList.add('loaded');
+            metaEl.textContent = `File: ${state[type].fileName} • ${count} transaksi`;
+        } else {
+            statusEl.textContent = `Belum ada file ${labelType} diunggah`;
+            statusEl.classList.remove('loaded');
+            metaEl.textContent = `Belum ada data log ${labelType}`;
+        }
     }
 
     function parseLog(text, type) {
@@ -743,12 +844,12 @@
         const data = filtered[index];
 
         document.getElementById('modalTitle').innerText = "Struk : " + data.strukFull;
-        
+
         let h = '<span class="modal-section-label">Reguler :</span><table class="sub-table"><tr><th>PLU</th><th>QTY</th></tr>';
         h += data.regs.map(i => `<tr><td>${i.p}</td><td>${i.q}</td></tr>`).join('') || '<tr><td colspan="2">-</td></tr>';
         h += '</table><br><span class="modal-section-label">Hadiah :</span><table class="sub-table"><tr><th>PLU</th><th>QTY</th></tr>';
         h += data.hads.map(i => `<tr><td>${i.p}</td><td>${i.q}</td></tr>`).join('') || '<tr><td colspan="2">-</td></tr>';
-        
+
         document.getElementById('modalBody').innerHTML = h + '</table>';
         document.getElementById('itemModal').classList.add('show');
     }
