@@ -6,8 +6,8 @@
 const DB_HOST = 'db.fr-roub1.bengt.wasmernet.com';
 const DB_PORT = '20184';
 const DB_NAME = 'indomaret';
-const DB_USER = 'user_7a5862b7';
-const DB_PASS = 'pw_Z6Kd8Fi3BSXZrEyiqwniRSmLEFXJKFcD';
+const DB_USER = 'user_51cb7c90';
+const DB_PASS = 'pw_mcoNWqODy0PkT38ChJQGlPjr3vA660x5';
 
 function getDbConnection(): ?PDO {
     static $pdo = null;
