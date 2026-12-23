@@ -1108,7 +1108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </button>
                         <div class="search-input-wrapper">
                             <i data-lucide="search" class="search-icon-inside"></i>
-                            <input type="text" id="searchInput" class="search-input" inputmode="numeric" pattern="[0-9]*" placeholder="Cari Produk...">
+                            <input type="text" id="searchInput" class="search-input" inputmode="numeric" pattern="[0-9]*" placeholder="Ketik PLU / 5 digit akhir Barcode ...">
                         </div>
                         <button type="button" id="btnStartScan" class="btn-scan-camera" title="Scan Barcode Kamera">
                             <i data-lucide="camera" style="width: 18px; height: 18px;"></i>

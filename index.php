@@ -234,6 +234,54 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             transform: translateY(0) scale(1);
         }
 
+        .popover-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 12px;
+        }
+
+        .popover-tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 8px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .popover-tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .popover-tab-btn.is-active {
+            background: var(--card-bg);
+            color: var(--accent);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .popover-tab-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .popover-tab-panel {
+            display: none;
+        }
+
+        .popover-tab-panel.is-active {
+            display: block;
+        }
+
         .account-popover-top {
             display: flex;
             flex-direction: column;
@@ -295,6 +343,64 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
             color: var(--text-main);
             word-break: break-word;
             text-align: center;
+        }
+
+        .wa-contact-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .wa-contact-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .wa-contact-desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+
+        .wa-contact-number {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.3px;
+        }
+
+        .popover-wa-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #16a34a;
+            background-color: #16a34a;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+        }
+
+        .popover-wa-btn:hover {
+            background-color: #15803d;
+            border-color: #15803d;
+        }
+
+        .popover-wa-btn:focus-visible {
+            outline: 2px solid #16a34a;
+            outline-offset: 2px;
         }
 
         .popover-logout-btn {
@@ -1153,42 +1259,99 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         </div>
     </header>
 
-    <!-- POPUP AKUN ALA GMAIL -->
+    <!-- POPUP AKUN ALA GMAIL DENGAN 2 TAB -->
     <div
         class="account-popover"
         id="accountPopover"
         role="dialog"
-        aria-label="Detail Toko dan Logout"
+        aria-label="Detail Toko dan Kontak Admin"
     >
-        <div class="account-popover-top">
-            <div class="account-avatar-lg" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21a8 8 0 0 0-16 0" />
-                    <circle cx="12" cy="8" r="4" />
+        <div class="popover-tabs" role="tablist" aria-label="Tab Akun">
+            <button
+                type="button"
+                class="popover-tab-btn is-active"
+                id="tabBtnAkun"
+                role="tab"
+                aria-selected="true"
+                aria-controls="tabPanelAkun"
+                data-tab="akun"
+            >
+                Informasi Akun
+            </button>
+            <button
+                type="button"
+                class="popover-tab-btn"
+                id="tabBtnAdmin"
+                role="tab"
+                aria-selected="false"
+                aria-controls="tabPanelAdmin"
+                data-tab="admin"
+            >
+                Kontak Admin
+            </button>
+        </div>
+
+        <!-- TAB 1: INFORMASI AKUN -->
+        <div
+            class="popover-tab-panel is-active"
+            id="tabPanelAkun"
+            role="tabpanel"
+            aria-labelledby="tabBtnAkun"
+        >
+            <div class="account-popover-top">
+                
+            </div>
+
+            <div class="account-info-list">
+                <div class="account-info-item">
+                    <span class="account-info-label">Kode Toko</span>
+                    <span class="account-info-value"><?= htmlspecialchars($kode_tampil) ?></span>
+                </div>
+                <div class="account-info-item">
+                    <span class="account-info-label">Nama Toko</span>
+                    <span class="account-info-value"><?= htmlspecialchars($nama_tampil) ?></span>
+                </div>
+            </div>
+
+            <a href="?action=logout" class="popover-logout-btn" id="logoutBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
                 </svg>
-            </div>
-            <div class="account-popover-caption">Informasi Sesi Akun</div>
+                <span>Logout</span>
+            </a>
         </div>
 
-        <div class="account-info-list">
-            <div class="account-info-item">
-                <span class="account-info-label">Kode Toko</span>
-                <span class="account-info-value"><?= htmlspecialchars($kode_tampil) ?></span>
-            </div>
-            <div class="account-info-item">
-                <span class="account-info-label">Nama Toko</span>
-                <span class="account-info-value"><?= htmlspecialchars($nama_tampil) ?></span>
-            </div>
-        </div>
+        <!-- TAB 2: KONTAK ADMIN -->
+        <div
+            class="popover-tab-panel"
+            id="tabPanelAdmin"
+            role="tabpanel"
+            aria-labelledby="tabBtnAdmin"
+        >
+            <div class="account-popover-top">
+            
+			</div>
 
-        <a href="?action=logout" class="popover-logout-btn" id="logoutBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-            <span>Logout</span>
-        </a>
+            <div class="wa-contact-card">
+                <div class="wa-contact-title"></div>
+                <div class="wa-contact-desc">Butuh bantuan atau kode akses ?</div>
+                <div class="wa-contact-number"></div>
+            </div>
+
+            <a
+                href="https://wa.me/6285692903090"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="popover-wa-btn"
+            >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                </svg>
+                <span>Chat WhatsApp</span>
+            </a>
+        </div>
     </div>
 
     <!-- IKON ANIMASI PENUNJUK KE HAMBURGER -->
@@ -1348,7 +1511,7 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
 						<li class="info-row">
                             <span class="info-row-bullet" aria-hidden="true"></span>
                             <div class="info-row-text">
-                                Semua <strong>Menu Premium</strong> (<strong>Stock Opname V1</strong>, <strong>Stock Opname V2</strong>, dan <strong>Rekap Kas POS.Net</strong>) dikunci dan memerlukan kode akses untuk menggunakannya.
+                                Semua <strong>Menu Akses Terbatas</strong> (<strong>Stock Opname V1</strong>, <strong>Stock Opname V2</strong>, dan <strong>Rekap Kas POS.Net</strong>) dikunci dan memerlukan kode akses untuk menggunakannya.
                             </div>
                         </li>
                     </ul>
@@ -1485,6 +1648,11 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
         const accountBtn = document.getElementById('accountBtn');
         const accountPopover = document.getElementById('accountPopover');
+        const popoverTabBtns = document.querySelectorAll('.popover-tab-btn');
+        const popoverTabPanels = {
+            akun: document.getElementById('tabPanelAkun'),
+            admin: document.getElementById('tabPanelAdmin')
+        };
         const menuHintPointer = document.getElementById('menuHintPointer');
         const activeMenuTitle = document.getElementById('activeMenuTitle');
         const dashboardView = document.getElementById('dashboardView');
@@ -1675,6 +1843,22 @@ $nama_tampil = $nama_toko !== '' ? $nama_toko : '-';
                 openDashboard(false);
             }
         }
+
+        popoverTabBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const targetTab = this.dataset.tab;
+
+                popoverTabBtns.forEach(function (b) {
+                    const isActive = b === btn;
+                    b.classList.toggle('is-active', isActive);
+                    b.setAttribute('aria-selected', String(isActive));
+                });
+
+                Object.keys(popoverTabPanels).forEach(function (key) {
+                    popoverTabPanels[key].classList.toggle('is-active', key === targetTab);
+                });
+            });
+        });
 
         toggleAccessCodeBtn.addEventListener('click', function () {
             const isPassword = accessCodeInput.type === 'password';

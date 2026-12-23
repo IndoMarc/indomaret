@@ -1,7 +1,4 @@
 <?php
-/**
- * Konfigurasi & Koneksi Database MySQL (PDO)
- */
 
 const DB_HOST = 'db.fr-roub1.bengt.wasmernet.com';
 const DB_PORT = '20184';
